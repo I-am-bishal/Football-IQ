@@ -1,0 +1,35 @@
+import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+const control =
+  "h-9 w-full rounded-lg border border-ink-600 bg-ink-900 px-3 text-sm text-mist-100 placeholder:text-mist-500 hover:border-ink-500 disabled:opacity-50";
+
+export function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
+  return (
+    <label className={cn("flex min-w-0 flex-col gap-1.5", className)}>
+      <span className="text-[11px] font-medium uppercase tracking-wide text-mist-400">{label}</span>
+      {children}
+    </label>
+  );
+}
+
+export function TextInput({ icon, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { icon?: ReactNode }) {
+  return (
+    <div className="relative">
+      {icon && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist-500">{icon}</span>}
+      <input className={cn(control, icon && "pl-9", className)} {...rest} />
+    </div>
+  );
+}
+
+export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
+  return (
+    <div className="relative">
+      <select className={cn(control, "appearance-none pr-8", className)} {...rest}>
+        {children}
+      </select>
+      <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-mist-500" aria-hidden />
+    </div>
+  );
+}

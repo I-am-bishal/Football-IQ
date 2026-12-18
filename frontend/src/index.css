@@ -1,0 +1,47 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-950 font-sans text-mist-100 antialiased;
+  background-image: radial-gradient(1200px 500px at 85% -10%, rgba(16, 185, 129, 0.07), transparent 60%);
+  background-attachment: fixed;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  @apply outline-none ring-2 ring-accent-500/70 ring-offset-2 ring-offset-ink-950;
+}
+
+::selection {
+  background: rgba(16, 185, 129, 0.3);
+}
+
+/* Thin scrollbars to match the dark surface */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #26364f transparent;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
