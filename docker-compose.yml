@@ -1,0 +1,19 @@
+# Local PostgreSQL for development. Matches the defaults in backend/.env.example.
+# Usage: docker compose up -d db
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: footballiq
+      POSTGRES_PASSWORD: footballiq_dev
+      POSTGRES_DB: footballiq
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U footballiq"]
+      interval: 5s
+      retries: 10
+volumes:
+  pgdata:
