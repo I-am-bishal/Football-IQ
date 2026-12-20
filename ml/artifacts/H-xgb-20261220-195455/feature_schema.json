@@ -1,0 +1,35 @@
+{
+  "numeric": [
+    "age",
+    "age_sq",
+    "minutes_l1",
+    "minutes_l2",
+    "apps_l1",
+    "pass_pct_l1",
+    "ga_p90_improvement",
+    "has_advanced_l1",
+    "goals_p90_l1",
+    "assists_p90_l1",
+    "xg_p90_l1",
+    "xa_p90_l1",
+    "key_passes_p90_l1",
+    "tackles_p90_l1",
+    "interceptions_p90_l1",
+    "goals_p90_l12",
+    "assists_p90_l12",
+    "xg_p90_l12",
+    "xa_p90_l12",
+    "key_passes_p90_l12",
+    "tackles_p90_l12",
+    "interceptions_p90_l12",
+    "log_lag1",
+    "lag1_age_days",
+    "log_lag2",
+    "lag_log_change"
+  ],
+  "categorical": [
+    "position_group",
+    "sub_position",
+    "league"
+  ]
+}

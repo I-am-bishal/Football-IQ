@@ -1,0 +1,2 @@
+artifacts/*/model.joblib
+__pycache__/
