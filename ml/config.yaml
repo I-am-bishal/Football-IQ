@@ -1,0 +1,20 @@
+# Football IQ valuation models: every tunable lives here so a run is reproducible.
+seed: 42
+split:               # chronological by valuation date: train < validation < test, never shuffled
+  train_frac: 0.60
+  val_frac: 0.20     # the rest is the test set, touched once
+features:
+  lag_days: [180, 360]        # model H may only see a recorded valuation at least this old
+  min_minutes_for_rate: 270   # per-90 rates need at least this many minutes, otherwise unknown
+search:
+  cv_splits: 3                # TimeSeriesSplit inside the training period only
+  rf_iter: 8
+  xgb_iter: 12
+interval:
+  alpha: 0.20                 # 80% prediction interval
+  mondrian_bins: 3            # separate residual quantiles per predicted-value tercile
+  min_bin_size: 100           # fewer calibration rows than this in a bin -> use the single global quantile
+shap:
+  top_k: 6
+  global_sample: 400
+min_rows: 300                 # refuse to train on fewer snapshot rows than this
