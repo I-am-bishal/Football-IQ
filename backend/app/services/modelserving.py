@@ -46,7 +46,7 @@ def _load(version: str) -> Any:
 def active_model(db: Session, variant: str) -> ModelRegistry:
     m = db.scalar(select(ModelRegistry).where(ModelRegistry.variant == variant, ModelRegistry.is_active.is_(True)))
     if m is None:
-        raise ModelUnavailable(f"No active model for variant {variant}. Train one with `python -m ml.train`.")
+        raise ModelUnavailable(unavailable_reason(db, variant))
     return m
 
 
@@ -57,3 +57,14 @@ def predictor(db: Session, variant: str) -> tuple[Any, ModelRegistry]:
 
 def clear_cache() -> None:
     _load.cache_clear()
+
+
+def unavailable_reason(db: Session, variant: str) -> str:
+    """Say why a model is missing. For the stats-only model the usual reason on a values-only import is that no statistics exist."""
+    if variant == "S":
+        from app.models import PlayerStatistic
+
+        if db.scalar(select(PlayerStatistic.id).limit(1)) is None:
+            return ("No match statistics are loaded, so the stats-only model (S) cannot be trained. This feature compares performance-based "
+                    "estimates with recorded values and needs per-season statistics (see docs/DATA_FORMAT.md, statistics.csv).")
+    return f"No active model for variant {variant}. Train one with `python -m ml.train`."

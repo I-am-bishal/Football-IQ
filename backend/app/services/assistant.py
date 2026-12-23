@@ -149,7 +149,7 @@ def answer(db: Session, body: AssistantIn) -> AssistantOut:
     if direction:
         out = insights.discover(db, insights.DiscoveryParams(filters, direction, None, False, limit, 0))
         if not out.available:
-            return AssistantOut(intent=f"{direction}valued", answer="No valuation model is available yet, so I can't compare estimates with recorded values. Train one with `python -m ml.train`.", filters_used=used)
+            return AssistantOut(intent=f"{direction}valued", answer="I can't compare estimates with recorded values right now. " + (out.caveats[0] if out.caveats else "No valuation model is available yet."), filters_used=used)
         rows = [AssistantPlayer(player=r.player, recorded_eur=r.recorded_eur, estimate_eur=r.estimate_eur, low_eur=r.low_eur, high_eur=r.high_eur, ves=r.ves) for r in out.rows]
         word = "undervalued" if direction == "under" else "overvalued"
         if not rows:

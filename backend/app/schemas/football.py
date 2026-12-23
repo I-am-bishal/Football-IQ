@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 
 from pydantic import Field
 
@@ -83,11 +83,20 @@ class FilterOptionsOut(CamelModel):
     max_value: int
 
 
+class SourceOut(CamelModel):
+    name: str
+    label: str
+    license: str | None
+    url: str | None
+    retrieved_at: datetime | None
+
+
 class MetaOut(CamelModel):
     """What kind of data the database holds, so the UI can show honest provenance banners."""
 
     labels: dict[str, int]  # data label -> number of players
     updated_at: date | None  # latest recorded valuation date
+    sources: list[SourceOut] = []  # attribution for the data behind the labels
 
 
 # ---- dashboard ----

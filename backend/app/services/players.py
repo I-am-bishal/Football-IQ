@@ -8,7 +8,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Club, League, MarketValuation, Player, Season
+from app.models import Club, DataSource, League, MarketValuation, Player, Season
 from app.models.base import DataLabel
 from app.schemas.common import Paged
 from app.schemas.football import (
@@ -19,6 +19,7 @@ from app.schemas.football import (
     PlayerDetailOut,
     PlayerOut,
     PositionOption,
+    SourceOut,
     ValuationOut,
 )
 from app.services.season_stats import player_seasons
@@ -136,4 +137,9 @@ def overall_label(counts: dict[str, int]) -> DataLabel:
 def meta(db: Session) -> MetaOut:
     counts = dict(db.execute(select(Player.data_label, func.count()).group_by(Player.data_label)).all())
     updated = db.scalar(select(func.max(MarketValuation.valuation_date)))
-    return MetaOut(labels={k: int(v) for k, v in counts.items()}, updated_at=updated)
+    sources = db.scalars(select(DataSource).where(DataSource.id.in_(select(Player.source_id).distinct())).order_by(DataSource.name)).all()
+    return MetaOut(
+        labels={k: int(v) for k, v in counts.items()},
+        updated_at=updated,
+        sources=[SourceOut(name=s.name, label=s.data_label, license=s.license, url=s.url, retrieved_at=s.retrieved_at) for s in sources],
+    )

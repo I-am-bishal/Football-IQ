@@ -46,5 +46,21 @@ Validation log-RMSE: H lr 0.159 / rf 0.158 / **xgb 0.146**; S lr 0.734 / rf 0.62
 ## Bug found by this protocol
 The first H linear regression scored 0.14 log-RMSE on validation but exploded on test (median error > 100,000%). Cause: "days since the earlier valuation" was almost constant in training (snapshots arrive every half-year), so a test row with 361 days had a z-score of 364 and the linear model extrapolated. Fix: clip linear inputs to the training range. Trees were unaffected. This is why test results are reported even when validation looks fine.
 
+## Valuation gaps and scenarios (Phase 5)
+* **Score** = ln(S-model estimate / recorded value). A row is flagged "outside" only if the recorded value lies beyond the model's 80% interval.
+* **Known bias, visible in the product:** on DEMO data model S over-estimates low-value players (test median ratio 1.40 for < EUR 1m), so the
+  raw ranking favours cheap players. The UI shows this caveat, generated from `metrics.json`; use the value and minutes filters. This is regression
+  to the mean, not evidence of bargains.
+* **Scenarios** re-run model S on the player's stored feature row with age +0..3 years and per-90 rates scaled by -20% / 0 / +20%. Ageing effects
+  are learned across different players, not from individual careers, and age > 35 is extrapolation.
+
 ## Limits
 Estimates are not verified values and not advice. No contract, injury, wage, transfer-market or tactical context. Explanations (SHAP) describe the model, not causes. Artifacts are Python pickles (`joblib`): load only files you trained yourself.
+
+## Real-data run (Transfermarkt-style export, 2026-12-22)
+Data: 46,320 players, 136,301 valuations (97k from transfer rows, 39k current values), no match statistics.
+* Variant S was **not trained**: `min_stats_coverage` (25%) guard, 0% of rows had last-season stats. Valuation gaps, scenarios and the custom lab are therefore unavailable and say so.
+* Variant H, chronological split with the final snapshot date (2026-12-22, ~40% of rows on one day) as the test set (`splits.py` mass-point rule): XGBoost selected on validation.
+  Test (17,618 rows): log-RMSE 0.773 vs 0.932 for persistence; median abs % error 39.1% vs 33.3% for persistence (the model is worse on the median error, better on log-RMSE and large errors); 80% interval coverage 76.1% (target 80%).
+* About 81% of snapshot rows use the club's *current* league as a fallback (transfer-date valuations carry no club). Treat league effects as approximate.
+* Transfer-date values are sparse in time, so "12-month change" and lags are coarser than with a full valuation history.

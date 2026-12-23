@@ -2,52 +2,133 @@
 
 AI-powered football player valuation, performance analytics and talent scouting platform.
 
-**Status: Phase 2 of 6 (frontend).** The backend, database, ML engine and scouting tools are built in later phases.
+**Status: Phase 5 of 6 complete (valuation gaps, what-if scenarios, assistant, PDF reports).** Testing hardening,
+deployment and final docs arrive in Phase 6. The shipped demo dataset is synthetic; a real Transfermarkt-style export (players + transfer-date market values, no match stats) can be imported with `scripts.ingest tm-export` (see `docs/DATA_FORMAT.md`).
 
 ## What works today
 
-| Screen | Route | Notes |
-|---|---|---|
-| Executive dashboard | `/` | KPIs, 5 charts, 5 ranked lists, 8 filters (URL-synced) |
-| Player search | `/players` | Search, filters, sorting, pagination, tick 2-4 players to compare |
-| Player profile | `/players/:id` | Info, value history, percentile radar, season table, rule-based analysis |
-| Comparison center | `/compare` | 2-4 players, same season, per-90 normalised, radar, table, summary |
+**Frontend** (React, TypeScript, Vite, Tailwind): dashboard, player search, player profile, comparison center.
 
-## Data honesty
+**Backend** (FastAPI, SQLAlchemy 2, PostgreSQL, Alembic): 44 endpoints, interactive docs at `/docs`.
 
-The frontend talks to an API contract (`src/types.ts` → `FootballApi`). Two adapters implement it:
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /auth/register` `login` `refresh` `logout` `change-password`, `GET/PATCH /auth/me` |
+| Catalogue | `GET /players` `/players/{id}` `/players/{id}/stats` `/players/{id}/valuations` `/filters/options` `/dashboard/summary` `/compare` `/meta` `/models` `/players/{id}/prediction` |
+| Insights | `GET /discovery/valuation-gaps`, `GET /players/{id}/scenarios`, `POST /predict/custom`, `POST /assistant/query`, `GET /players/{id}/report.pdf` |
+| My workspace | favourites, watchlists (+ items), saved comparisons, all private per user |
+| Admin | `GET /admin/users`, `PATCH /admin/users/{id}` (role, active) |
+| Data import (admin) | `POST /admin/ingest` (dry-run by default), `GET /admin/ingest/runs[/{id}[/rejects.csv]]`; see `docs/DATA_FORMAT.md` |
 
-- **demo** (default): a seeded, **synthetic** dataset of fictional players and clubs. Every row is labelled `DEMO`, and a banner is always visible. No number describes a real person.
-- **live**: a REST client for the FastAPI backend (Phase 3). Set `VITE_API_MODE=live`.
+Roles: `admin`, `analyst`, `user`. Self-registration always creates `user`; admins are created with
+`scripts/create_admin.py` or promoted by an admin. Analyst-only features (scouting reports) land in Phase 5.
 
-Missing statistics (e.g. xG for some players) are shown as `N/A`, never as zero.
-The AI valuation panel on the profile page is intentionally an empty state until the prediction engine exists.
+## Data honesty (the rules the code enforces)
 
-## Run it
+- Every row carries a provenance label (`DEMO`, `HISTORICAL_DATASET`, `VERIFIED_API`, `AI_ESTIMATE`).
+- The UI's demo banner follows the **data** (`GET /meta`), not a config flag: demo rows anywhere on screen force it.
+- The shipped dataset is **synthetic**: 720 fictional players, 30 fictional clubs. Nothing describes a real person.
+- Unknown statistics are `null` / `N/A`, never zero. A season total is only reported if every contributing row has it.
+- Valuations here are *recorded* values. Model estimates will be stored separately and always labelled `AI_ESTIMATE`.
+- Percentiles use the player's own position group and 900+ minute peers (min. 10 peers), per-90 rates, one shared season.
+
+## Run it locally
+
+Requirements: Node 20.19+, Python 3.12+, PostgreSQL 16 (or `docker compose up -d db`).
 
 ```bash
+# 1. Backend
+cd backend
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env              # set SECRET_KEY; DATABASE_URL defaults to the local dev database
+alembic upgrade head              # create the schema
+python -m scripts.seed_demo       # load the synthetic DEMO dataset
+uvicorn app.main:app --reload     # http://localhost:8000/docs
+
+# 2. Frontend (new terminal)
 cd frontend
 npm install
-cp .env.example .env     # optional; demo mode is the default
-npm run dev              # http://localhost:5173
-npm run build            # typecheck + production build
+npm run dev                       # demo mode, no backend needed: http://localhost:5173
+# against the real API instead:
+VITE_API_MODE=live VITE_API_URL=http://localhost:8000 npm run dev
+
+# 3. Optional: an admin account
+ADMIN_PASSWORD='choose-a-password' python -m scripts.create_admin --email you@example.com --name "You"
 ```
 
-Requires Node 20.19+ (tested on Node 22).
+Tests (use a separate `footballiq_test` database; the harness refuses to run against any database not named `*_test`):
 
-## Structure
-
-```
-frontend/src/
-├── api/            contract adapters (demo/, live.ts, client.ts)
-├── components/     layout shell, charts, filter bar, player widgets
-├── design-system/  Button, Card, Badge, Fields, Feedback (skeleton/empty/error), Stat
-├── features/       dashboard, players, compare
-├── hooks/          URL-synced filters
-└── lib/            formatting, class names
+```bash
+createdb footballiq_test          # first time only; owner must be the app role
+cd backend && pytest              # 159 backend tests + 21 ML tests
+cd frontend && npm run build      # typecheck + production build
 ```
 
-## Not built yet
+## Data import and ML (Phase 4)
 
-Backend/API, PostgreSQL, auth and roles, data ingestion, ML valuation + SHAP, undervalued discovery,
-future-value scenarios, league/club pages, AI assistant, PDF reports, automated tests, deployment.
+```bash
+# Import your own CSVs (see docs/DATA_FORMAT.md). Dry-run first.
+cd backend && python -m scripts.ingest canonical --dir ../my_csvs --source "My dataset" --label HISTORICAL_DATASET --dry-run
+
+# Train, register and predict (from the repo root; installs pandas, scikit-learn, xgboost, shap)
+pip install -r ml/requirements.txt
+export PYTHONPATH=backend DATABASE_URL=... SECRET_KEY=...
+python -m ml.eda                       # data profile + figures -> ml/eda_report/EDA.md
+python -m ml.train --variants H S      # compares LR / RF / XGBoost chronologically, writes ml/artifacts/<version>/, registers active models
+python -m ml.batch_predict             # writes AI_ESTIMATE rows for every listed player
+python -m pytest ml/tests              # leakage + model tests (no database needed)
+```
+Methodology, results and caveats: `docs/ML_METHODOLOGY.md`. Training refuses to run on fewer than 300 snapshot rows.
+Model files are pickles: load only ones you trained yourself.
+
+## Valuation gaps, scenarios, assistant, reports (Phase 5)
+
+* **Valuation gaps** (`/discover`): ranks players by ln(stats-only estimate / recorded value). Uses model S on purpose: model H leans on
+  the player's own earlier valuations, so it agrees with the market by construction. Rows are flagged only when the recorded value is
+  outside the model's 80% range. Caveats are generated from the model's own test breakdown (e.g. where it over-estimates cheap players).
+* **What-if scenarios** (player page): a 4x3 sensitivity grid (age +0..3 years x per-90 output -20% / unchanged / +20%). Not a forecast.
+* **What-if lab** (`/lab`, `POST /predict/custom`): a hypothetical player; blank fields mean unknown, never zero.
+* **Assistant** (`/assistant`): rule-based, no language model. Understands undervalued/overvalued, most valuable, player lookup and
+  compare, with position, age, value and league filters. Anything else gets a list of what it can do, never a guess.
+* **PDF report** (button on the player page, `GET /players/{id}/report.pdf`): recorded history, estimates with factors, scenarios,
+  seasons, limitations and sources; DEMO data is stamped prominently.
+* Model serving inside the API needs `pip install -r ml/requirements.txt`, the `ml/` folder beside `backend/` and a trained model
+  (`ML_REPO_ROOT`, `ML_ARTIFACTS_DIR` to override). Without them these endpoints answer 503 or "unavailable", and the rest of the API is unaffected.
+  These endpoints are rate limited per IP (report 10/min, custom 30/min, assistant 60/min).
+
+## Security notes
+
+- Passwords: argon2id. Login timing doesn't reveal whether an email exists. Auth routes are rate limited (in-memory, per process).
+- JWT access tokens (15 min) + rotating refresh tokens (7 days) tracked server-side per login "family":
+  replaying a rotated or logged-out token ends that login's chain only. Role/deactivation changes apply immediately.
+- Tokens travel in the `Authorization` header; CORS is restricted to `CORS_ORIGINS`. Production refuses to start without
+  a strong `SECRET_KEY` and explicit origins.
+- **Trade-off to know about:** the SPA stores tokens in JavaScript-accessible storage (there is no httpOnly-cookie flow),
+  which is exposed to XSS. Keep dependencies tight; a cookie-based refresh flow is an option for a later hardening pass.
+- Set `REQUIRE_AUTH_FOR_DATA=true` if your data licence forbids anonymous access to catalogue data.
+
+## Layout
+
+```
+backend/app/{routers,services,models,schemas,core}   API, business logic, ORM, wire models, security
+backend/alembic/versions                             0001 schema, 0002 token families, 0003 one active model per variant
+backend/app/ingestion                                CSV validation + import pipeline, Transfermarkt converter (unverified)
+ml/                                                  features, splits, train, evaluate, conformal intervals, SHAP, batch predict, tests
+docs/                                                DATA_FORMAT.md, ML_METHODOLOGY.md
+backend/scripts                                      seed_demo.py, create_admin.py, ingest.py
+backend/tests                                        unit + API tests on a hand-built dataset
+frontend/src/{api,components,design-system,features} UI; api/ has demo and live adapters
+data/sample/demo_dataset.json                        generated: `cd frontend && npm run export:demo`
+```
+
+## Known limits / not built yet
+
+- **Real data:** a user-supplied Transfermarkt-style export (players + transfer-date values, no match stats) was imported and model H trained on it; model S needs statistics (see `docs/ML_METHODOLOGY.md`). Provenance of that file's licence is not recorded.
+- League/club pages, saved scouting notes (the table exists, no UI), frontend login/watchlist screens, deployment guide, full API reference.
+- Admin-triggered retraining (retraining is CLI-only).
+- The assistant is keyword/rule based: it will misread unusual phrasing (and says so when it cannot parse a request).
+- The browser-only demo mode has no model: model pages show "unavailable" instead of faking numbers, and the PDF button is hidden.
+- PDFs use built-in fonts (Latin-1): other alphabets are transliterated or shown as `?`.
+- Players without a recorded valuation are not listed. The rate limiter is per process (use Redis for several workers).
+- `docker-compose.yml` has not been run in the build environment (no Docker daemon there).

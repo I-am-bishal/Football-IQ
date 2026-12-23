@@ -20,7 +20,7 @@ from app.ingestion.pipeline import ALLOWED_LABELS, SourceMeta, run_ingest
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name in ("canonical", "transfermarkt"):
+    for name in ("canonical", "transfermarkt", "tm-export"):
         p = sub.add_parser(name)
         p.add_argument("--source", required=True, help="Source name shown in the UI")
         p.add_argument("--label", default="HISTORICAL_DATASET", choices=sorted(ALLOWED_LABELS - {"DEMO"}))
@@ -35,9 +35,26 @@ def main(argv: list[str] | None = None) -> int:
     t.add_argument("--raw", type=Path, required=True)
     t.add_argument("--workdir", type=Path, required=True)
     t.add_argument("--leagues", default="GB1,ES1,L1,IT1,FR1")
+    e = sub.choices["tm-export"]
+    e.add_argument("--players", type=Path, required=True)
+    e.add_argument("--transfers", type=Path, required=True)
+    e.add_argument("--workdir", type=Path, required=True)
+    e.add_argument("--current-value-date", required=True, help="YYYY-MM-DD the current market values were retrieved (files do not say)")
     a = ap.parse_args(argv)
 
     directory = a.dir if a.cmd == "canonical" else a.workdir
+    if a.cmd == "tm-export":
+        from datetime import date
+
+        from app.ingestion.tm_export import ConversionError as TmError
+        from app.ingestion.tm_export import convert as tm_convert
+
+        try:
+            summary = tm_convert(a.players, a.transfers, a.workdir, date.fromisoformat(a.current_value_date))
+        except (TmError, FileNotFoundError, ValueError) as exc:
+            print(f"conversion failed: {exc}", file=sys.stderr)
+            return 2
+        print("converted:", json.dumps(summary, indent=2, default=str))
     if a.cmd == "transfermarkt":
         from app.ingestion.transfermarkt import ConversionError, convert
 

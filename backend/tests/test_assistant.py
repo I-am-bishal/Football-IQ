@@ -49,7 +49,7 @@ def test_compare_two_players(client, ids):
 
 def test_undervalued_needs_a_model_then_uses_it(client, db, ids):
     j = ask(client, "undervalued forwards")
-    assert j["intent"] == "undervalued" and j["players"] == [] and "No valuation model" in j["answer"]
+    assert j["intent"] == "undervalued" and j["players"] == [] and "can't compare estimates" in j["answer"]
     from app.models.ml import ModelRegistry
 
     db.add(ModelRegistry(version="S-stub", algo="xgb", variant="S", feature_list=[], is_active=True, metrics={"trained_on_demo_data": True, "interval": {"level": 0.8}}))

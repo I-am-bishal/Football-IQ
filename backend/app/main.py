@@ -12,7 +12,7 @@ from app.config import get_settings
 from app.core.errors import register_error_handlers
 from app.database import engine
 from app.deps import DbSession
-from app.routers import admin, auth, catalogue, workspace
+from app.routers import admin, auth, catalogue, ingest, insights, workspace
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -45,7 +45,7 @@ def create_app() -> FastAPI:
         db.execute(text("SELECT 1"))
         return {"status": "ok"}
 
-    for router in (auth.router, catalogue.router, workspace.router, admin.router):
+    for router in (auth.router, catalogue.router, workspace.router, admin.router, ingest.router, insights.router):
         app.include_router(router)
     return app
 

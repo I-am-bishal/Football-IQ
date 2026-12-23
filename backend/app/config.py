@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
     rate_limit_enabled: bool = True
     require_auth_for_data: bool = False
+    # Model serving (custom predictions, scenarios). Defaults point at the repo's ml/ folder next to backend/.
+    ml_repo_root: str = ""
+    ml_artifacts_dir: str = ""
 
     @property
     def is_production(self) -> bool:

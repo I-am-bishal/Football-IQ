@@ -61,7 +61,8 @@ def discover(db: Session, p: DiscoveryParams) -> DiscoveryOut:
     base = dict(direction=p.direction, method=METHOD_VES, caveats=CAVEATS)
     try:
         m = modelserving.active_model(db, "S")
-    except ModelUnavailable:
+    except ModelUnavailable as exc:
+        base["caveats"] = [str(exc)] + CAVEATS
         return DiscoveryOut(available=False, rows=[], total=0, model_version=None, trained_on_demo_data=False, as_of=None, **base)
     base["caveats"] = _bias_caveats(m) + CAVEATS
     rm = PlayerReadModel()
@@ -126,7 +127,8 @@ def scenarios(db: Session, player_id: int) -> ScenarioOut:
                  trained_on_demo_data=False, method=method, caveats=caveats)
     try:
         m = modelserving.active_model(db, "S")
-    except ModelUnavailable:
+    except ModelUnavailable as exc:
+        empty["caveats"] = [str(exc)] + list(empty["caveats"])
         return ScenarioOut(**empty)
     pred = db.scalar(select(Prediction).where(Prediction.player_id == player_id, Prediction.model_version == m.version))
     if pred is None:

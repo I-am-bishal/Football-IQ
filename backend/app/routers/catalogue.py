@@ -5,10 +5,13 @@ from __future__ import annotations
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
 
 from app.deps import CatalogueAccess, DbSession
+from app.models import ModelRegistry, Player
 from app.models.base import PositionGroup
 from app.schemas.common import Paged
+from app.schemas.prediction import ModelOut, PredictionOut
 from app.schemas.football import (
     CompareOut,
     DashboardOut,
@@ -22,6 +25,7 @@ from app.schemas.football import (
 from app.services import compare as compare_svc
 from app.services import dashboard as dashboard_svc
 from app.services import players as players_svc
+from app.services import prediction as prediction_svc
 from app.services.season_stats import player_seasons
 from app.services.snapshot import PlayerFilters
 
@@ -116,3 +120,17 @@ def get_compare(
     except ValueError:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "ids must be a comma-separated list of integers.") from None
     return compare_svc.compare(db, parsed, season)
+
+
+@router.get("/players/{player_id}/prediction", response_model=PredictionOut, summary="Model estimates for a player (AI_ESTIMATE)")
+def player_prediction(player_id: int, db: DbSession) -> PredictionOut:
+    if db.get(Player, player_id) is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Player not found.")
+    return prediction_svc.player_prediction(db, player_id)
+
+
+@router.get("/models", response_model=list[ModelOut], summary="Active valuation models and their evaluation metrics")
+def active_models(db: DbSession) -> list[ModelOut]:
+    rows = db.scalars(select(ModelRegistry).where(ModelRegistry.is_active.is_(True)).order_by(ModelRegistry.variant)).all()
+    return [ModelOut(version=m.version, algo=m.algo, variant=m.variant, trained_at=m.trained_at, data_cutoff=m.data_cutoff,
+                     trained_on_demo_data=bool((m.metrics or {}).get("trained_on_demo_data", True)), metrics=m.metrics) for m in rows]
