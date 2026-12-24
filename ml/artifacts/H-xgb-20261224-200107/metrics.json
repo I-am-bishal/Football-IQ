@@ -1,0 +1,314 @@
+{
+  "version": "H-xgb-20261224-200107",
+  "variant": "H",
+  "algo": "xgb",
+  "trained_at": "2026-12-24T20:01:07.664966+00:00",
+  "trained_on_labels": [
+    "DEMO"
+  ],
+  "trained_on_demo_data": true,
+  "data_cutoff": "2026-12-14",
+  "rows": {
+    "train": 3315,
+    "validation": 1402,
+    "test": 704,
+    "test_unseen_players": 3
+  },
+  "periods": {
+    "train": [
+      "2023-06-01",
+      "2025-06-01"
+    ],
+    "validation": [
+      "2025-12-01",
+      "2026-06-01"
+    ],
+    "test": [
+      "2026-10-01",
+      "2026-12-14"
+    ]
+  },
+  "candidates_validation": {
+    "lr": {
+      "n": 1402,
+      "log_mae": 0.12158412600931014,
+      "log_rmse": 0.15937419649236703,
+      "log_r2": 0.9839526313479262,
+      "eur_mae": 956605.1484850965,
+      "eur_rmse": 4710471.046897371,
+      "eur_r2": 0.7874564182052399,
+      "median_abs_pct_error": 0.10123145803897257,
+      "median_ratio_pred_to_actual": 1.0087541603768697,
+      "params": {}
+    },
+    "rf": {
+      "n": 1402,
+      "log_mae": 0.12761684643634552,
+      "log_rmse": 0.15826345829472935,
+      "log_r2": 0.9841755320833199,
+      "eur_mae": 762560.7113502036,
+      "eur_rmse": 2290421.759421099,
+      "eur_r2": 0.9497483600503065,
+      "median_abs_pct_error": 0.10816603698322196,
+      "median_ratio_pred_to_actual": 0.9993847300941404,
+      "params": {
+        "n_estimators": 200,
+        "min_samples_leaf": 2,
+        "max_features": 1.0,
+        "max_depth": 12
+      }
+    },
+    "xgb": {
+      "n": 1402,
+      "log_mae": 0.11737487214913511,
+      "log_rmse": 0.14467079295665072,
+      "log_r2": 0.986777014034659,
+      "eur_mae": 667679.4547843195,
+      "eur_rmse": 1854019.886054883,
+      "eur_r2": 0.9670733085741626,
+      "median_abs_pct_error": 0.09968665425807834,
+      "median_ratio_pred_to_actual": 1.0012227120831152,
+      "params": {
+        "subsample": 1.0,
+        "reg_lambda": 5,
+        "n_estimators": 700,
+        "min_child_weight": 10,
+        "max_depth": 4,
+        "learning_rate": 0.02,
+        "colsample_bytree": 0.8
+      }
+    }
+  },
+  "selected_on": "validation log-RMSE",
+  "validation_baseline": {
+    "n": 1402,
+    "log_mae": 0.15976889051381557,
+    "log_rmse": 0.19994833531159822,
+    "log_r2": 0.9747417417886056,
+    "eur_mae": 899910.8416547799,
+    "eur_rmse": 2669129.0213335506,
+    "eur_r2": 0.9317569462671245,
+    "median_abs_pct_error": 0.13333333333333375,
+    "median_ratio_pred_to_actual": 1.0
+  },
+  "test": {
+    "n": 704,
+    "log_mae": 0.1572967716551919,
+    "log_rmse": 0.20000286860528407,
+    "log_r2": 0.9760933582543296,
+    "eur_mae": 936282.4704458971,
+    "eur_rmse": 2510238.334048833,
+    "eur_r2": 0.9348284483668793,
+    "median_abs_pct_error": 0.12518198390780197,
+    "median_ratio_pred_to_actual": 0.9906810207550475
+  },
+  "test_baseline": {
+    "n": 704,
+    "log_mae": 0.2251796744113806,
+    "log_rmse": 0.2830449223565119,
+    "log_r2": 0.9521197002423617,
+    "eur_mae": 1251242.8977272732,
+    "eur_rmse": 3210805.3708160804,
+    "eur_r2": 0.8933757209537403,
+    "median_abs_pct_error": 0.18677325581395424,
+    "median_ratio_pred_to_actual": 1.0
+  },
+  "baseline_description": "last recorded valuation at least 180 days earlier (persistence)",
+  "test_unseen_players": null,
+  "interval": {
+    "level": 0.8,
+    "method": "split conformal on validation residuals (log scale)",
+    "mode": "mondrian",
+    "calibration_n": 1402,
+    "test_coverage": 0.6619318181818182,
+    "test_coverage_by_value_bracket": {
+      "\u20ac1\u20135m": 0.7264437689969605,
+      "< \u20ac1m": 0.6309523809523809,
+      "\u20ac5\u201320m": 0.5644171779141104,
+      "\u20ac20\u201350m": 0.6857142857142857
+    },
+    "median_relative_width": 0.3758967746525693
+  },
+  "breakdown_test": {
+    "by_value_bracket": [
+      {
+        "group": "\u20ac1\u20135m",
+        "n": 329,
+        "eur_mae": 361304.5847978177,
+        "median_abs_pct_error": 0.11629920084205388,
+        "median_ratio_pred_to_actual": 0.9901724443543216,
+        "log_rmse": 0.1757739928918105
+      },
+      {
+        "group": "< \u20ac1m",
+        "n": 168,
+        "eur_mae": 88521.7121729342,
+        "median_abs_pct_error": 0.13222363543192409,
+        "median_ratio_pred_to_actual": 1.042866468797389,
+        "log_rmse": 0.22740890473674075
+      },
+      {
+        "group": "\u20ac5\u201320m",
+        "n": 163,
+        "eur_mae": 1667063.3942309727,
+        "median_abs_pct_error": 0.15584258702595352,
+        "median_ratio_pred_to_actual": 0.9458123791372062,
+        "log_rmse": 0.2144611604081813
+      },
+      {
+        "group": "\u20ac20\u201350m",
+        "n": 35,
+        "eur_mae": 3823875.381665679,
+        "median_abs_pct_error": 0.11305178934911184,
+        "median_ratio_pred_to_actual": 0.9679751011171257,
+        "log_rmse": 0.19697904328756474
+      }
+    ],
+    "by_position_group": [
+      {
+        "group": "DEF",
+        "n": 238,
+        "eur_mae": 665366.2009982194,
+        "median_abs_pct_error": 0.1336059168917363,
+        "median_ratio_pred_to_actual": 0.9796614672872815,
+        "log_rmse": 0.19603890000630447
+      },
+      {
+        "group": "FWD",
+        "n": 206,
+        "eur_mae": 1154426.2506744268,
+        "median_abs_pct_error": 0.11617627146257417,
+        "median_ratio_pred_to_actual": 0.9973303698553609,
+        "log_rmse": 0.19310428139920063
+      },
+      {
+        "group": "MID",
+        "n": 202,
+        "eur_mae": 1159637.6223216162,
+        "median_abs_pct_error": 0.1399304006319979,
+        "median_ratio_pred_to_actual": 1.00345616176174,
+        "log_rmse": 0.21463085478757413
+      },
+      {
+        "group": "GK",
+        "n": 58,
+        "eur_mae": 495294.7587661537,
+        "median_abs_pct_error": 0.1198121725945877,
+        "median_ratio_pred_to_actual": 0.9677191194214552,
+        "log_rmse": 0.18695234396339686
+      }
+    ],
+    "by_league": [
+      {
+        "group": "Ligue 1",
+        "n": 142,
+        "eur_mae": 581306.8941726332,
+        "median_abs_pct_error": 0.11215215290180502,
+        "median_ratio_pred_to_actual": 0.9758386331615785,
+        "log_rmse": 0.21365359271394532
+      },
+      {
+        "group": "Bundesliga",
+        "n": 141,
+        "eur_mae": 564447.4039593484,
+        "median_abs_pct_error": 0.1391634037975083,
+        "median_ratio_pred_to_actual": 1.0111889006448418,
+        "log_rmse": 0.1981728996973431
+      },
+      {
+        "group": "Serie A",
+        "n": 141,
+        "eur_mae": 914175.1798753539,
+        "median_abs_pct_error": 0.11368404152273721,
+        "median_ratio_pred_to_actual": 0.9715301508191115,
+        "log_rmse": 0.1828065409749818
+      },
+      {
+        "group": "Premier League",
+        "n": 140,
+        "eur_mae": 1658990.7941621793,
+        "median_abs_pct_error": 0.13932306249199905,
+        "median_ratio_pred_to_actual": 1.0030561571844498,
+        "log_rmse": 0.2108233914006641
+      },
+      {
+        "group": "La Liga",
+        "n": 140,
+        "eur_mae": 970377.033699996,
+        "median_abs_pct_error": 0.1439554396942252,
+        "median_ratio_pred_to_actual": 0.9891383610797835,
+        "log_rmse": 0.19285280861379372
+      }
+    ]
+  },
+  "shap_global_importance": {
+    "log_lag1": 0.8370966911315918,
+    "log_lag2": 0.18193231523036957,
+    "age": 0.11144758015871048,
+    "age_sq": 0.023072130978107452,
+    "lag_log_change": 0.01699470356106758,
+    "pass_pct_l1": 0.011133384890854359,
+    "xg_p90_l12": 0.009762820787727833,
+    "xa_p90_l1": 0.009177551604807377,
+    "lag1_age_days": 0.009140296839177608,
+    "ga_p90_improvement": 0.008041353896260262,
+    "key_passes_p90_l1": 0.004539951216429472,
+    "key_passes_p90_l12": 0.0032369792461395264,
+    "tackles_p90_l12": 0.003181002102792263,
+    "league": 0.0031301125418394804,
+    "minutes_l1": 0.002279401756823063
+  },
+  "league_fallback_rate": 0.0,
+  "features": {
+    "numeric": [
+      "age",
+      "age_sq",
+      "minutes_l1",
+      "minutes_l2",
+      "apps_l1",
+      "pass_pct_l1",
+      "ga_p90_improvement",
+      "has_advanced_l1",
+      "goals_p90_l1",
+      "assists_p90_l1",
+      "xg_p90_l1",
+      "xa_p90_l1",
+      "key_passes_p90_l1",
+      "tackles_p90_l1",
+      "interceptions_p90_l1",
+      "goals_p90_l12",
+      "assists_p90_l12",
+      "xg_p90_l12",
+      "xa_p90_l12",
+      "key_passes_p90_l12",
+      "tackles_p90_l12",
+      "interceptions_p90_l12",
+      "log_lag1",
+      "lag1_age_days",
+      "log_lag2",
+      "lag_log_change"
+    ],
+    "categorical": [
+      "position_group",
+      "sub_position",
+      "league"
+    ]
+  },
+  "plots": [
+    "actual_vs_predicted_test.png",
+    "residuals_test.png"
+  ],
+  "libraries": {
+    "python": "3.13.12",
+    "scikit-learn": "1.10.0",
+    "xgboost": "3.4.1",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "limitations": [
+    "TRAINED ON SYNTHETIC DEMO DATA: these metrics say nothing about accuracy on real players.",
+    "Estimates reproduce patterns in the training data; they are not verified market values.",
+    "Contract length, injuries, transfer-market context and wages are not model inputs.",
+    "The model is fitted on valuations up to the end of the training period only."
+  ]
+}
