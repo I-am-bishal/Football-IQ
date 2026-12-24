@@ -17,10 +17,13 @@ function qs(params: Record<string, unknown>): string {
   return s ? `?${s}` : "";
 }
 
-async function get<T>(path: string): Promise<T> {
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, { headers: { Accept: "application/json" } });
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      headers: { Accept: "application/json", ...init?.headers },
+    });
   } catch {
     throw new ApiError("Cannot reach the Football IQ API. Is the backend running?", 0);
   }
@@ -36,6 +39,14 @@ async function get<T>(path: string): Promise<T> {
   }
   return (await res.json()) as T;
 }
+
+const get = <T>(path: string) => request<T>(path);
+const post = <T>(path: string, body: unknown) =>
+  request<T>(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
 
 const filterParams = (f: PlayerFilters) => ({
   q: f.q,
@@ -56,4 +67,19 @@ export const liveApi: FootballApi = {
     get(`/players${qs({ ...filterParams(q), sort: q.sort, dir: q.dir, page: q.page, page_size: q.pageSize })}`),
   player: (id) => get(`/players/${id}`),
   compare: (ids, season) => get(`/compare${qs({ ids: ids.join(","), season })}`),
+  prediction: (id) => get(`/players/${id}/prediction`),
+  scenarios: (id) => get(`/players/${id}/scenarios`),
+  discovery: (q) =>
+    get(
+      `/discovery/valuation-gaps${qs({
+        ...filterParams(q),
+        direction: q.direction,
+        min_minutes: q.minMinutes,
+        only_outside_interval: q.onlyOutsideInterval,
+        page: q.page,
+        page_size: q.pageSize,
+      })}`,
+    ),
+  customPrediction: (input) => post("/predict/custom", input),
+  assistant: (message) => post("/assistant/query", { message }),
 };

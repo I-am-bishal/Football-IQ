@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { Activity, ArrowLeftRight, FlaskConical, LayoutDashboard, Menu, Search, Users, X } from "lucide-react";
+import { Activity, ArrowLeftRight, FlaskConical, LayoutDashboard, Menu, MessageSquare, Radar, Search, Users, X } from "lucide-react";
 import { IS_DEMO } from "@/api/client";
 import { cn } from "@/lib/cn";
 
@@ -9,6 +9,9 @@ const NAV = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/players", label: "Players", icon: Users, end: false },
   { to: "/compare", label: "Compare", icon: ArrowLeftRight, end: false },
+  { to: "/discovery", label: "Valuation gaps", icon: Radar, end: false },
+  { to: "/lab", label: "What-if lab", icon: FlaskConical, end: false },
+  { to: "/assistant", label: "Assistant", icon: MessageSquare, end: false },
 ] as const;
 
 function Logo() {

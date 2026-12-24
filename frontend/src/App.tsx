@@ -9,6 +9,9 @@ const DashboardPage = lazy(() => import("@/features/dashboard/DashboardPage"));
 const PlayersPage = lazy(() => import("@/features/players/PlayersPage"));
 const PlayerPage = lazy(() => import("@/features/players/PlayerPage"));
 const ComparePage = lazy(() => import("@/features/compare/ComparePage"));
+const DiscoveryPage = lazy(() => import("@/features/discovery/DiscoveryPage"));
+const LabPage = lazy(() => import("@/features/lab/LabPage"));
+const AssistantPage = lazy(() => import("@/features/assistant/AssistantPage"));
 
 function PageFallback() {
   return (
@@ -29,6 +32,9 @@ export default function App() {
           <Route path="players" element={<PlayersPage />} />
           <Route path="players/:id" element={<PlayerPage />} />
           <Route path="compare" element={<ComparePage />} />
+          <Route path="discovery" element={<DiscoveryPage />} />
+          <Route path="lab" element={<LabPage />} />
+          <Route path="assistant" element={<AssistantPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

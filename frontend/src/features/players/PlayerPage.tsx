@@ -1,11 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Brain, UserX } from "lucide-react";
+import { ArrowLeft, UserX } from "lucide-react";
 import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
 import { PlayerAvatar } from "@/components/PlayerBits";
 import { RadarCompare, ValueAreaChart } from "@/components/charts/Charts";
+import { PredictionPanel } from "./PredictionPanel";
+import { ScenarioPanel } from "./ScenarioPanel";
 import {
   Badge,
   Card,
@@ -251,19 +253,10 @@ export default function PlayerPage() {
           </CardBody>
         </Card>
 
-        <Card>
-          <CardHeader
-            title="AI valuation estimate"
-            subtitle="Model estimate vs recorded value"
-            action={<DataLabelBadge label="AI_ESTIMATE" />}
-          />
-          <EmptyState
-            icon={<Brain className="h-5 w-5" aria-hidden />}
-            title="Not available yet"
-            description="The prediction engine isn’t connected to this build. When it is, you’ll see the estimated value, an uncertainty range and the main factors behind it. The recorded value above is not a model output."
-          />
-        </Card>
+        <PredictionPanel playerId={p.id} />
       </div>
+
+      <ScenarioPanel playerId={p.id} />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">

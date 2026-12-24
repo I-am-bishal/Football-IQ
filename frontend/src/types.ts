@@ -148,6 +148,150 @@ export interface CompareResult {
   rows: CompareRow[];
 }
 
+export interface PredictionFactor {
+  feature: string;
+  label: string;
+  value: number | string | null;
+  known: boolean;
+  effect: number;
+  direction: string;
+}
+
+export interface ModelSummary {
+  testMedianAbsPctError: number | null;
+  baselineMedianAbsPctError: number | null;
+  baselineDescription: string | null;
+  intervalTestCoverage: number | null;
+  dataCutoff: string | null;
+}
+
+export interface ModelEstimate {
+  variant: "H" | "S";
+  variantDescription: string;
+  modelVersion: string;
+  algo: string;
+  dataLabel: DataLabel;
+  estimateEur: number;
+  lowEur: number;
+  highEur: number;
+  intervalLevel: number;
+  asOf: string | null;
+  factors: PredictionFactor[];
+  gapPct: number | null;
+  recordedWithinInterval: boolean | null;
+  trainedOnDemoData: boolean;
+  model: ModelSummary;
+}
+
+export interface PlayerPrediction {
+  playerId: number;
+  recorded: { valueEur: number; date: string } | null;
+  estimates: ModelEstimate[];
+  limitations: string[];
+}
+
+export interface DiscoveryRow {
+  player: Player;
+  recordedEur: number;
+  estimateEur: number;
+  lowEur: number;
+  highEur: number;
+  ves: number;
+  gapPct: number;
+  outsideInterval: boolean;
+}
+
+export interface DiscoveryQuery extends PlayerFilters {
+  direction: "under" | "over";
+  minMinutes?: number;
+  onlyOutsideInterval?: boolean;
+  page: number;
+  pageSize: number;
+}
+
+export interface DiscoveryResult {
+  available: boolean;
+  direction: "under" | "over";
+  rows: DiscoveryRow[];
+  total: number;
+  modelVersion: string | null;
+  trainedOnDemoData: boolean;
+  asOf: string | null;
+  method: string;
+  caveats: string[];
+}
+
+export interface CustomPredictionInput {
+  age: number;
+  positionGroup: PositionGroup;
+  subPosition?: string;
+  league?: string;
+  minutes?: number;
+  passPct?: number;
+  goalsP90?: number;
+  assistsP90?: number;
+  xgP90?: number;
+  xaP90?: number;
+  keyPassesP90?: number;
+  tacklesP90?: number;
+  interceptionsP90?: number;
+}
+
+export interface CustomPredictionResult {
+  dataLabel: "AI_ESTIMATE";
+  hypothetical: boolean;
+  estimateEur: number;
+  lowEur: number;
+  highEur: number;
+  intervalLevel: number;
+  factors: PredictionFactor[];
+  modelVersion: string;
+  trainedOnDemoData: boolean;
+  assumptions: string[];
+}
+
+export interface ScenarioCell {
+  yearsAhead: number;
+  performanceChange: number;
+  age: number;
+  estimateEur: number;
+  lowEur: number;
+  highEur: number;
+}
+
+export interface ScenarioResult {
+  playerId: number;
+  available: boolean;
+  baselineEur: number | null;
+  performanceChanges: number[];
+  years: number[];
+  cells: ScenarioCell[];
+  modelVersion: string | null;
+  trainedOnDemoData: boolean;
+  method: string;
+  caveats: string[];
+}
+
+export interface AssistantPlayer {
+  player: Player;
+  recordedEur: number;
+  estimateEur: number | null;
+  lowEur: number | null;
+  highEur: number | null;
+  ves: number | null;
+}
+
+export interface AssistantReply {
+  intent: string;
+  answer: string;
+  players: AssistantPlayer[];
+  filtersUsed: Record<string, string | number>;
+  caveats: string[];
+  suggestions: string[];
+  compareIds: number[] | null;
+  kind: string;
+}
+
 /** Contract implemented by both the demo adapter and the live REST client. */
 export interface FootballApi {
   filterOptions(): Promise<FilterOptions>;
@@ -155,4 +299,9 @@ export interface FootballApi {
   searchPlayers(query: PlayerQuery): Promise<Paged<Player>>;
   player(id: number): Promise<PlayerDetail>;
   compare(ids: number[], season: string): Promise<CompareResult>;
+  prediction(id: number): Promise<PlayerPrediction>;
+  scenarios(id: number): Promise<ScenarioResult>;
+  discovery(query: DiscoveryQuery): Promise<DiscoveryResult>;
+  customPrediction(input: CustomPredictionInput): Promise<CustomPredictionResult>;
+  assistant(message: string): Promise<AssistantReply>;
 }

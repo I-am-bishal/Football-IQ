@@ -4,18 +4,25 @@
  * is real; only the underlying rows are synthetic.
  */
 import type {
+  AssistantReply,
   CompareResult,
   CompareRow,
+  CustomPredictionInput,
+  CustomPredictionResult,
   DashboardData,
+  DiscoveryQuery,
+  DiscoveryResult,
   FilterOptions,
   FootballApi,
   Paged,
   Player,
   PlayerDetail,
   PlayerFilters,
+  PlayerPrediction,
   PlayerQuery,
   PositionGroup,
   RadarMetric,
+  ScenarioResult,
   SeasonStat,
 } from "@/types";
 import { ApiError } from "../errors";
@@ -269,5 +276,69 @@ export const demoApi: FootballApi = {
       };
     });
     return { season, metrics: RADAR_METRICS, rows };
+  },
+
+  async prediction(id: number): Promise<PlayerPrediction> {
+    await delay(80);
+    const { player } = find(id);
+    return {
+      playerId: id,
+      recorded: { valueEur: player.currentValue, date: player.valuationDate },
+      estimates: [],
+      limitations: [
+        "Model estimates are not available in browser-only DEMO mode. Switch to live mode with a trained backend model to view estimates.",
+      ],
+    };
+  },
+
+  async scenarios(id: number): Promise<ScenarioResult> {
+    await delay(80);
+    find(id);
+    return {
+      playerId: id,
+      available: false,
+      baselineEur: null,
+      performanceChanges: [],
+      years: [],
+      cells: [],
+      modelVersion: null,
+      trainedOnDemoData: true,
+      method: "",
+      caveats: ["What-if scenarios require the live backend with a trained stats-only model."],
+    };
+  },
+
+  async discovery(query: DiscoveryQuery): Promise<DiscoveryResult> {
+    await delay(80);
+    return {
+      available: false,
+      direction: query.direction,
+      rows: [],
+      total: 0,
+      modelVersion: null,
+      trainedOnDemoData: true,
+      asOf: null,
+      method: "",
+      caveats: ["Valuation gap discovery requires the live backend with stored model predictions."],
+    };
+  },
+
+  async customPrediction(_input: CustomPredictionInput): Promise<CustomPredictionResult> {
+    await delay(80);
+    throw new ApiError("Hypothetical predictions require the live backend with a trained stats-only model.", 503);
+  },
+
+  async assistant(_message: string): Promise<AssistantReply> {
+    await delay(80);
+    return {
+      intent: "help",
+      answer: "The scouting assistant requires the live backend API. In DEMO mode you can browse the dashboard, search players, view profiles, and compare players.",
+      players: [],
+      filtersUsed: {},
+      caveats: ["Running in browser-only synthetic DEMO mode."],
+      suggestions: ["Switch VITE_API_MODE=live once the FastAPI backend is running."],
+      compareIds: null,
+      kind: "rule_based",
+    };
   },
 };
