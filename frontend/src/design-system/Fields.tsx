@@ -3,12 +3,12 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "h-9 w-full rounded-lg border border-ink-600 bg-ink-900 px-3 text-sm text-mist-100 placeholder:text-mist-500 hover:border-ink-500 disabled:opacity-50";
+  "h-10 w-full rounded-xl border border-ink-600/80 bg-ink-900/75 px-3 text-sm text-mist-100 backdrop-blur-sm placeholder:text-mist-500 transition-all duration-200 hover:border-ink-500 focus:border-accent-500/60 focus:bg-ink-900 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.14)] focus:outline-none disabled:opacity-50";
 
 export function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
   return (
     <label className={cn("flex min-w-0 flex-col gap-1.5", className)}>
-      <span className="text-[11px] font-medium uppercase tracking-wide text-mist-400">{label}</span>
+      <span className="text-[10px] font-semibold uppercase tracking-widest text-mist-400">{label}</span>
       {children}
     </label>
   );
@@ -17,7 +17,11 @@ export function Field({ label, children, className }: { label: string; children:
 export function TextInput({ icon, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { icon?: ReactNode }) {
   return (
     <div className="relative">
-      {icon && <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist-500">{icon}</span>}
+      {icon && (
+        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-mist-500 transition-colors">
+          {icon}
+        </span>
+      )}
       <input className={cn(control, icon && "pl-9", className)} {...rest} />
     </div>
   );

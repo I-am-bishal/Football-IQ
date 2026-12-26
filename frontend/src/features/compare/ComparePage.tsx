@@ -209,6 +209,7 @@ export default function ComparePage() {
   return (
     <>
       <PageHeader
+        eyebrow="Head-to-Head"
         title="Player comparison"
         description="Compare 2–4 players over the same season. Statistics are normalised per 90 minutes to account for playing time."
       />

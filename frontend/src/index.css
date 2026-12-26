@@ -2,20 +2,203 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+@property --border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* ---------- Theme tokens (space-separated RGB for Tailwind alpha support) ---------- */
+:root,
+[data-theme="dark"] {
   color-scheme: dark;
+  --ink-950: 4 7 15;
+  --ink-900: 8 13 24;
+  --ink-850: 12 19 34;
+  --ink-800: 17 26 45;
+  --ink-700: 27 40 64;
+  --ink-600: 42 59 88;
+  --ink-500: 68 89 124;
+
+  --mist-100: 238 243 251;
+  --mist-300: 176 190 212;
+  --mist-400: 132 149 178;
+  --mist-500: 98 116 146;
+
+  --accent-300: 110 231 183;
+  --accent-400: 52 211 153;
+  --accent-500: 16 185 129;
+  --accent-600: 5 150 105;
+
+  --cyanx: 34 211 238;
+  --up: 52 211 153;
+  --down: 248 113 113;
+  --warn: 251 191 36;
+  --info: 96 165 250;
+
+  --surface-glass: rgba(12, 19, 34, 0.62);
+  --surface-glass-strong: rgba(8, 13, 24, 0.78);
+  --specular-top: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-glow: rgba(16, 185, 129, 0.35);
+
+  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.05) inset, 0 14px 34px -18px rgba(0, 0, 0, 0.78);
+  --shadow-glass: 0 1px 0 0 rgba(255, 255, 255, 0.09) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  --shadow-glow: 0 0 0 1px rgba(16, 185, 129, 0.25), 0 18px 48px -18px rgba(16, 185, 129, 0.35);
+
+  --ambient-a: rgba(16, 185, 129, 0.12);
+  --ambient-b: rgba(34, 211, 238, 0.09);
+  --ambient-c: rgba(99, 102, 241, 0.07);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --ink-950: 244 247 251;
+  --ink-900: 234 240 248;
+  --ink-850: 255 255 255;
+  --ink-800: 229 236 246;
+  --ink-700: 212 222 235;
+  --ink-600: 187 201 220;
+  --ink-500: 140 159 184;
+
+  --mist-100: 11 21 36;
+  --mist-300: 51 65 85;
+  --mist-400: 71 85 105;
+  --mist-500: 100 116 139;
+
+  --accent-300: 5 150 105;
+  --accent-400: 4 120 87;
+  --accent-500: 5 150 105;
+  --accent-600: 4 120 87;
+
+  --cyanx: 8 145 178;
+  --up: 5 150 105;
+  --down: 220 38 38;
+  --warn: 217 119 6;
+  --info: 37 99 235;
+
+  --surface-glass: rgba(255, 255, 255, 0.78);
+  --surface-glass-strong: rgba(255, 255, 255, 0.9);
+  --specular-top: rgba(255, 255, 255, 0.9);
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-glow: rgba(5, 150, 105, 0.35);
+
+  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.95) inset, 0 12px 30px -16px rgba(15, 23, 42, 0.14);
+  --shadow-glass: 0 1px 0 0 rgba(255, 255, 255, 0.95) inset, 0 22px 50px -20px rgba(15, 23, 42, 0.16);
+  --shadow-glow: 0 0 0 1px rgba(5, 150, 105, 0.22), 0 16px 40px -16px rgba(5, 150, 105, 0.28);
+
+  --ambient-a: rgba(16, 185, 129, 0.1);
+  --ambient-b: rgba(14, 165, 233, 0.09);
+  --ambient-c: rgba(99, 102, 241, 0.06);
 }
 
 html,
 body,
 #root {
-  height: 100%;
+  min-height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-ink-950 font-sans text-mist-100 antialiased;
-  background-image: radial-gradient(1200px 500px at 85% -10%, rgba(16, 185, 129, 0.07), transparent 60%);
+  @apply bg-ink-950 font-sans text-mist-100 antialiased transition-colors duration-300;
+  background-image:
+    radial-gradient(900px 520px at 88% -8%, var(--ambient-a), transparent 60%),
+    radial-gradient(760px 460px at 8% 12%, var(--ambient-b), transparent 60%),
+    radial-gradient(820px 540px at 52% 108%, var(--ambient-c), transparent 62%);
   background-attachment: fixed;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Reusable Liquid Glass & Futuristic Utilities ---------- */
+@layer components {
+  .glass {
+    background: var(--surface-glass);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-card);
+  }
+
+  .glass-strong {
+    background: var(--surface-glass-strong);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--border-subtle);
+    box-shadow: var(--shadow-glass);
+  }
+
+  .specular-highlight {
+    position: relative;
+  }
+  .specular-highlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(180deg, var(--specular-top), transparent 42%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .animated-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .animated-border::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--border-angle),
+      transparent 0deg,
+      rgba(16, 185, 129, 0.75) 55deg,
+      rgba(34, 211, 238, 0.65) 110deg,
+      transparent 170deg,
+      transparent 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: border-rotate 7s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.7;
+  }
+
+  .text-gradient {
+    background: linear-gradient(115deg, rgb(var(--mist-100)) 12%, rgb(var(--accent-300)) 58%, rgb(var(--cyanx)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .pitch-grid {
+    background-image:
+      linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+    background-size: 36px 36px;
+  }
+}
+
+@keyframes border-rotate {
+  to {
+    --border-angle: 360deg;
+  }
 }
 
 /* Visible keyboard focus everywhere */
@@ -24,13 +207,13 @@ body {
 }
 
 ::selection {
-  background: rgba(16, 185, 129, 0.3);
+  background: rgba(16, 185, 129, 0.28);
 }
 
-/* Thin scrollbars to match the dark surface */
+/* Sleek scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: #26364f transparent;
+  scrollbar-color: rgb(var(--ink-600)) transparent;
 }
 
 .tabular {
@@ -38,10 +221,18 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+  .animated-border::after {
+    animation: none !important;
+    opacity: 0.35;
   }
 }

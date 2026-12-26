@@ -7,13 +7,30 @@ type Variant = "primary" | "secondary" | "ghost";
 type Size = "sm" | "md";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl font-medium transition-all duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
+
 const variants: Record<Variant, string> = {
-  primary: "bg-accent-500 text-ink-950 hover:bg-accent-400",
-  secondary: "border border-ink-600 bg-ink-800 text-mist-100 hover:border-ink-500 hover:bg-ink-700",
-  ghost: "text-mist-300 hover:bg-ink-800 hover:text-mist-100",
+  primary:
+    "bg-gradient-to-r from-accent-500 via-accent-400 to-cyanx text-slate-950 font-semibold shadow-[0_8px_28px_-10px_rgba(16,185,129,0.65)] hover:shadow-[0_12px_34px_-8px_rgba(16,185,129,0.85)] hover:brightness-105",
+  secondary:
+    "glass specular-highlight text-mist-100 hover:border-accent-500/35 hover:bg-ink-800/80 hover:shadow-[0_10px_28px_-14px_rgba(16,185,129,0.3)]",
+  ghost: "text-mist-300 hover:bg-ink-800/70 hover:text-mist-100",
 };
-const sizes: Record<Size, string> = { sm: "h-8 px-3 text-xs", md: "h-10 px-4 text-sm" };
+
+const sizes: Record<Size, string> = {
+  sm: "h-8 px-3 text-xs",
+  md: "h-10 px-4 text-sm",
+};
+
+function Sheen({ variant }: { variant: Variant }) {
+  if (variant !== "primary") return null;
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+    />
+  );
+}
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: Variant;
@@ -33,8 +50,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       disabled={disabled || loading}
       {...rest}
     >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : icon}
-      {children}
+      <Sheen variant={variant} />
+      {loading ? <Loader2 className="relative h-4 w-4 animate-spin" aria-hidden /> : icon && <span className="relative">{icon}</span>}
+      <span className="relative">{children}</span>
     </button>
   );
 });
@@ -48,8 +66,9 @@ interface LinkButtonProps extends LinkProps {
 export function LinkButton({ variant = "secondary", size = "md", icon, className, children, ...rest }: LinkButtonProps) {
   return (
     <Link className={cn(base, variants[variant], sizes[size], className)} {...rest}>
-      {icon}
-      {children}
+      <Sheen variant={variant} />
+      {icon && <span className="relative">{icon}</span>}
+      <span className="relative inline-flex items-center gap-1.5">{children}</span>
     </Link>
   );
 }

@@ -31,7 +31,11 @@ export default function LabPage() {
 
   return (
     <>
-      <PageHeader title="What-if lab" description="Describe a hypothetical player and see what the stats-only model estimates. Nothing here is recorded data. Leave a field blank if it is unknown: blank means unknown, not zero." />
+      <PageHeader
+        eyebrow="Simulation Engine"
+        title="What-if lab"
+        description="Describe a hypothetical player and see what the stats-only model estimates. Nothing here is recorded data. Leave a field blank if it is unknown: blank means unknown, not zero."
+      />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
           <CardHeader title="Hypothetical player" />
@@ -55,7 +59,7 @@ export default function LabPage() {
             </form>
           </CardBody>
         </Card>
-        <Card>
+        <Card variant="glow">
           <CardHeader title="Estimate" subtitle="Hypothetical input, model output" action={<DataLabelBadge label="AI_ESTIMATE" />} />
           <CardBody className="space-y-4">
             {m.isError && <ErrorState error={m.error} />}

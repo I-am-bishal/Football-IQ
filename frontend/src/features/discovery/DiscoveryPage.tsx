@@ -37,6 +37,7 @@ export default function DiscoveryPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Model Discovery"
         title="Valuation gaps"
         description="Players whose recorded value differs most from what a stats-only model suggests. A lead to investigate, not a verdict."
       />
