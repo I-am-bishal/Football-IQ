@@ -11,10 +11,10 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-r from-accent-500 via-accent-400 to-cyanx text-slate-950 font-semibold shadow-[0_8px_28px_-10px_rgba(16,185,129,0.65)] hover:shadow-[0_12px_34px_-8px_rgba(16,185,129,0.85)] hover:brightness-105",
+    "bg-gradient-to-r from-accent-400 via-accent-500 to-cyanx text-[#090D16] font-semibold shadow-[0_8px_28px_-10px_rgba(198,255,61,0.55)] hover:shadow-[0_12px_34px_-8px_rgba(198,255,61,0.75)] hover:brightness-105",
   secondary:
-    "glass specular-highlight text-mist-100 hover:border-accent-500/35 hover:bg-ink-800/80 hover:shadow-[0_10px_28px_-14px_rgba(16,185,129,0.3)]",
-  ghost: "text-mist-300 hover:bg-ink-800/70 hover:text-mist-100",
+    "glass specular-highlight text-mist-100 hover:border-accent-400/40 hover:bg-ink-800/85 hover:shadow-[0_10px_28px_-14px_rgba(57,213,232,0.3)]",
+  ghost: "text-mist-300 hover:bg-ink-800/75 hover:text-mist-100",
 };
 
 const sizes: Record<Size, string> = {

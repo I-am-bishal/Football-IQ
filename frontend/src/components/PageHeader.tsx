@@ -24,7 +24,7 @@ export function PageHeader({
       <div>
         {eyebrow && (
           <p className="mb-1.5 inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-accent-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]" aria-hidden />
+            <span className="h-1.5 w-1.5 rounded-full bg-accent-400 shadow-[0_0_8px_rgba(198,255,61,0.95)]" aria-hidden />
             {eyebrow}
           </p>
         )}

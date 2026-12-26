@@ -140,7 +140,7 @@ export default function DiscoveryPage() {
             <summary className="cursor-pointer">How the score works, and what it cannot tell you</summary>
             <p className="mt-2 max-w-3xl">{d.method}</p>
             <ul className="mt-2 list-disc space-y-1 pl-4">{d.caveats.map((c) => <li key={c}>{c}</li>)}</ul>
-            <p className="mt-2">Markers: green = model estimate, white = recorded value.</p>
+            <p className="mt-2">Markers: Volt green = model estimate, white = recorded value.</p>
           </details>
         </div>
       )}

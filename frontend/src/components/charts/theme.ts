@@ -1,13 +1,13 @@
 import { useTheme } from "@/hooks/useTheme";
 
-/** Theme-aware chart palettes and axis styling. */
-export const SERIES_COLORS = ["#10b981", "#22d3ee", "#60a5fa", "#a78bfa"] as const;
+/** Theme-aware chart palettes — Electric Volt · Ice Cyan · Stadium Purple · Neon Mint. */
+export const SERIES_COLORS = ["#C6FF3D", "#39D5E8", "#9B7BFF", "#43E6A0"] as const;
 
 export const GROUP_COLORS = {
-  GK: "#fbbf24",
-  DEF: "#60a5fa",
-  MID: "#10b981",
-  FWD: "#a78bfa",
+  GK: "#FFB84D",
+  DEF: "#39D5E8",
+  MID: "#C6FF3D",
+  FWD: "#9B7BFF",
 } as const;
 
 export function useChartTheme() {
@@ -15,21 +15,22 @@ export function useChartTheme() {
   const isLight = theme === "light";
   return {
     isLight,
-    accent: isLight ? "#059669" : "#10b981",
-    cyan: isLight ? "#0891b2" : "#22d3ee",
-    grid: isLight ? "#dbe3ef" : "#1a2740",
-    cursor: isLight ? "#94a3b8" : "#3a4b68",
-    axisStroke: isLight ? "#64748b" : "#64748f",
-    angleTick: isLight ? "#334155" : "#b0bed4",
-    legendColor: isLight ? "#475569" : "#8495b2",
+    accent: isLight ? "#65A30D" : "#C6FF3D",
+    cyan: isLight ? "#0891B2" : "#39D5E8",
+    purple: isLight ? "#6D4AFF" : "#9B7BFF",
+    grid: isLight ? "#D7E0EC" : "#29364A",
+    cursor: isLight ? "#8C9FB8" : "#4B5E7B",
+    axisStroke: isLight ? "#64748B" : "#A3ADBD",
+    angleTick: isLight ? "#29364A" : "#CFD6E2",
+    legendColor: isLight ? "#4B5E7B" : "#A3ADBD",
     axis: {
-      stroke: isLight ? "#64748b" : "#7486a6",
+      stroke: isLight ? "#64748B" : "#A3ADBD",
       fontSize: 11,
       tickLine: false,
-      axisLine: { stroke: isLight ? "#d4deeb" : "#1b2840" },
+      axisLine: { stroke: isLight ? "#CDD7E5" : "#29364A" },
     },
     gridProps: {
-      stroke: isLight ? "#e2e8f0" : "#1b2840",
+      stroke: isLight ? "#E2E8F2" : "#29364A",
       strokeDasharray: "3 4",
       vertical: false,
     },
@@ -38,10 +39,10 @@ export function useChartTheme() {
 
 // Backwards-compatible defaults for any direct imports
 export const AXIS = {
-  stroke: "#7486a6",
+  stroke: "#A3ADBD",
   fontSize: 11,
   tickLine: false,
-  axisLine: { stroke: "#1b2840" },
+  axisLine: { stroke: "#29364A" },
 } as const;
 
-export const GRID = { stroke: "#1b2840", strokeDasharray: "3 4", vertical: false } as const;
+export const GRID = { stroke: "#29364A", strokeDasharray: "3 4", vertical: false } as const;

@@ -107,7 +107,7 @@ export function TiltCard({
 
   const rotateX = useSpring(rx, { stiffness: 260, damping: 24, mass: 0.6 });
   const rotateY = useSpring(ry, { stiffness: 260, damping: 24, mass: 0.6 });
-  const sheen = useMotionTemplate`radial-gradient(360px circle at ${gx}% ${gy}%, rgba(52, 211, 153, 0.13), transparent 65%)`;
+  const sheen = useMotionTemplate`radial-gradient(360px circle at ${gx}% ${gy}%, rgba(198, 255, 61, 0.11), rgba(57, 213, 232, 0.05) 45%, transparent 68%)`;
 
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reduced || e.pointerType !== "mouse" || !ref.current) return;

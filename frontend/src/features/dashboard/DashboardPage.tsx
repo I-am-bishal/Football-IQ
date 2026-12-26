@@ -113,11 +113,11 @@ export default function DashboardPage() {
       <section className="glass-strong specular-highlight relative overflow-hidden rounded-3xl px-6 py-7 sm:px-8 sm:py-9 lg:px-10">
         <div
           aria-hidden
-          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent-500/15 blur-[90px]"
+          className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent-500/12 blur-[100px]"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -bottom-24 left-12 h-56 w-56 rounded-full bg-cyanx/10 blur-[80px]"
+          className="pointer-events-none absolute -bottom-24 left-12 h-60 w-60 rounded-full bg-stadium/12 blur-[90px]"
         />
 
         <div className="relative grid items-center gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

@@ -6,10 +6,10 @@ import { ChangeBadge } from "@/design-system";
 import type { Player } from "@/types";
 
 const AVATAR_GRADIENTS = [
-  "from-emerald-500/25 via-teal-500/15 to-cyan-500/25 text-accent-300 border-accent-500/30",
-  "from-sky-500/25 via-blue-500/15 to-indigo-500/25 text-info border-info/30",
-  "from-amber-500/20 via-orange-500/10 to-emerald-500/20 text-warn border-warn/30",
-  "from-violet-500/25 via-purple-500/15 to-cyan-500/25 text-purple-300 border-purple-400/30",
+  "from-accent-500/20 via-accent-500/5 to-cyanx/20 text-accent-300 border-accent-400/35",
+  "from-cyanx/25 via-info/10 to-stadium/20 text-cyanx border-cyanx/35",
+  "from-stadium/25 via-stadium/10 to-cyanx/20 text-stadium border-stadium/35",
+  "from-warn/20 via-warn/5 to-accent-500/15 text-warn border-warn/30",
 ] as const;
 
 function colorFor(name: string) {
@@ -35,7 +35,7 @@ export function PlayerAvatar({ name, size = "md" }: { name: string; size?: "sm" 
         colorFor(name),
         size === "sm" && "h-9 w-9 rounded-xl text-[11px]",
         size === "md" && "h-11 w-11 rounded-xl text-xs",
-        size === "lg" && "h-20 w-20 rounded-2xl text-2xl shadow-[0_12px_36px_-12px_rgba(16,185,129,0.4)]",
+        size === "lg" && "h-20 w-20 rounded-2xl text-2xl shadow-[0_12px_36px_-12px_rgba(198,255,61,0.38)]",
       )}
     >
       {initials}

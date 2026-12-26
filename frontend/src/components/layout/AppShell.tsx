@@ -33,7 +33,7 @@ const NAV = [
 function Logo() {
   return (
     <Link to="/" className="group flex items-center gap-3" aria-label="Football IQ home">
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-accent-400/35 bg-gradient-to-br from-accent-500/25 via-accent-500/10 to-cyanx/20 text-accent-300 shadow-[0_0_24px_-6px_rgba(16,185,129,0.55)] transition-transform duration-300 group-hover:scale-105">
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-accent-400/40 bg-gradient-to-br from-accent-500/20 via-cyanx/10 to-stadium/20 text-accent-400 shadow-[0_0_22px_-6px_rgba(198,255,61,0.45)] transition-transform duration-300 group-hover:scale-105">
         <Activity className="h-4 w-4" aria-hidden />
       </span>
       <span className="flex flex-col">
@@ -70,7 +70,7 @@ function NavItems({ onNavigate, layoutPrefix }: { onNavigate?: () => void; layou
                 <motion.span
                   layoutId={`${layoutPrefix}-active-pill`}
                   transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                  className="absolute inset-0 rounded-xl border border-accent-500/25 bg-gradient-to-r from-accent-500/15 via-accent-500/10 to-cyanx/10 shadow-[0_0_20px_-8px_rgba(16,185,129,0.6)]"
+                  className="absolute inset-0 rounded-xl border border-accent-400/30 bg-gradient-to-r from-accent-500/14 via-cyanx/8 to-stadium/8 shadow-[0_0_18px_-8px_rgba(198,255,61,0.5)]"
                   aria-hidden
                 />
               )}
@@ -87,7 +87,7 @@ function NavItems({ onNavigate, layoutPrefix }: { onNavigate?: () => void; layou
               <span className="relative z-10">{label}</span>
               {isActive && (
                 <span
-                  className="relative z-10 ml-auto h-1.5 w-1.5 rounded-full bg-accent-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
+                  className="relative z-10 ml-auto h-1.5 w-1.5 rounded-full bg-accent-400 shadow-[0_0_8px_rgba(198,255,61,0.95)]"
                   aria-hidden
                 />
               )}
@@ -143,7 +143,7 @@ function QuickSearch() {
         onChange={(e) => setQ(e.target.value)}
         placeholder="Search players or clubs…"
         aria-label="Search players or clubs"
-        className="h-9 w-full rounded-xl border border-ink-600/70 bg-ink-900/65 pl-10 pr-3 text-sm text-mist-100 backdrop-blur-md placeholder:text-mist-500 transition-all duration-200 hover:border-ink-500 focus:border-accent-500/60 focus:bg-ink-900 focus:shadow-[0_0_0_3px_rgba(16,185,129,0.14)] focus:outline-none"
+        className="h-9 w-full rounded-xl border border-ink-600/80 bg-ink-900/70 pl-10 pr-3 text-sm text-mist-100 backdrop-blur-md placeholder:text-mist-500 transition-all duration-200 hover:border-ink-500 focus:border-accent-400/70 focus:bg-ink-900 focus:shadow-[0_0_0_3px_rgba(198,255,61,0.14)] focus:outline-none"
       />
     </form>
   );
@@ -180,11 +180,11 @@ export function AppShell() {
                   <span
                     className={cn(
                       "absolute inline-flex h-full w-full animate-ping rounded-full opacity-60",
-                      IS_DEMO ? "bg-warn" : "bg-accent-400",
+                      IS_DEMO ? "bg-warn" : "bg-up",
                     )}
                   />
                   <span
-                    className={cn("relative inline-flex h-2 w-2 rounded-full", IS_DEMO ? "bg-warn" : "bg-accent-400")}
+                    className={cn("relative inline-flex h-2 w-2 rounded-full", IS_DEMO ? "bg-warn" : "bg-up")}
                   />
                 </span>
                 {IS_DEMO ? "Demo Dataset" : "Live Database"}
@@ -231,7 +231,7 @@ export function AppShell() {
               <div className="flex items-center gap-2.5">
                 <span className="hidden items-center gap-2 rounded-full border border-ink-700/70 bg-ink-900/50 px-3 py-1 font-mono text-[10px] font-medium text-mist-400 md:inline-flex">
                   <span
-                    className={cn("h-1.5 w-1.5 rounded-full", IS_DEMO ? "bg-warn" : "bg-accent-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]")}
+                    className={cn("h-1.5 w-1.5 rounded-full", IS_DEMO ? "bg-warn" : "bg-accent-400 shadow-[0_0_8px_rgba(198,255,61,0.95)]")}
                     aria-hidden
                   />
                   {IS_DEMO ? "SYNTHETIC MODE" : "REAL DATA · LIVE API"}

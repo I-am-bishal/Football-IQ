@@ -45,7 +45,7 @@ function FactorBars({ factors }: { factors: PredictionFactor[] }) {
                 className={`absolute top-0 h-full rounded-full ${
                   up
                     ? "origin-left bg-gradient-to-r from-accent-500 to-cyanx"
-                    : "origin-right bg-gradient-to-l from-warn to-amber-500"
+                    : "origin-right bg-gradient-to-l from-warn to-down"
                 }`}
                 style={up ? { left: "50%", width: `${w}%` } : { right: "50%", width: `${w}%` }}
               />
@@ -84,7 +84,7 @@ function Estimate({ e, recorded }: { e: ModelEstimate; recorded: number | null }
             style={{ left: pos(e.lowEur), width: `calc(${pos(e.highEur)} - ${pos(e.lowEur)})` }}
           />
           <div
-            className="absolute -top-1 h-[18px] w-1 rounded-full bg-accent-300 shadow-[0_0_10px_rgba(52,211,153,0.9)]"
+            className="absolute -top-1 h-[18px] w-1 rounded-full bg-accent-400 shadow-[0_0_10px_rgba(198,255,61,0.95)]"
             style={{ left: pos(e.estimateEur) }}
             title="Model estimate"
           />
@@ -97,7 +97,7 @@ function Estimate({ e, recorded }: { e: ModelEstimate; recorded: number | null }
           )}
         </div>
         <p className="mt-2 text-[11px] text-mist-500">
-          Emerald marker: model estimate · white marker: recorded value
+          Volt marker: model estimate · white marker: recorded value
           {e.recordedWithinInterval === false && " · recorded value lies outside the model’s range"}
         </p>
       </div>

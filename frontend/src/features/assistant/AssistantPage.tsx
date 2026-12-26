@@ -51,7 +51,7 @@ export default function AssistantPage() {
           <Card variant="glow" className="overflow-hidden">
             <CardBody className="space-y-4 p-6 sm:p-8">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-accent-500/30 bg-accent-500/10 text-accent-300 shadow-[0_0_24px_-8px_rgba(16,185,129,0.7)]">
+                <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-accent-400/35 bg-accent-500/10 text-accent-400 shadow-[0_0_24px_-8px_rgba(198,255,61,0.55)]">
                   <Bot className="h-5 w-5" aria-hidden />
                 </span>
                 <div>

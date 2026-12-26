@@ -9,12 +9,12 @@ interface Particle {
   vy: number;
   r: number;
   alpha: number;
-  hue: "emerald" | "cyan";
+  hue: "volt" | "cyan" | "purple";
 }
 
 /**
- * Lightweight, GPU-friendly ambient particle constellation + soft lighting orbs.
- * Automatically pauses when reduced-motion is enabled or when the browser tab is hidden.
+ * Lightweight, GPU-friendly ambient particle constellation + stadium lighting orbs.
+ * Midnight Obsidian + Electric Volt + Ice Cyan + Stadium Purple.
  */
 export function AmbientCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -46,11 +46,11 @@ export function AmbientCanvas() {
       particles = Array.from({ length: count }, (_, i) => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.18,
-        vy: (Math.random() - 0.5) * 0.18,
-        r: 1.1 + Math.random() * 1.6,
-        alpha: 0.16 + Math.random() * 0.28,
-        hue: i % 3 === 0 ? "cyan" : "emerald",
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: (Math.random() - 0.5) * 0.16,
+        r: 1.0 + Math.random() * 1.5,
+        alpha: 0.14 + Math.random() * 0.24,
+        hue: i % 4 === 0 ? "purple" : i % 2 === 0 ? "cyan" : "volt",
       }));
     };
 
@@ -61,7 +61,7 @@ export function AmbientCanvas() {
       }
       ctx.clearRect(0, 0, width, height);
       const isLight = theme === "light";
-      const lineBase = isLight ? "5, 150, 105" : "52, 211, 153";
+      const lineBase = isLight ? "8, 145, 178" : "57, 213, 232";
       const maxDist = width < 768 ? 100 : 145;
 
       for (let i = 0; i < particles.length; i++) {
@@ -79,7 +79,7 @@ export function AmbientCanvas() {
           const dy = p.y - q.y;
           const d = Math.hypot(dx, dy);
           if (d < maxDist) {
-            const a = (1 - d / maxDist) * (isLight ? 0.08 : 0.1);
+            const a = (1 - d / maxDist) * (isLight ? 0.07 : 0.09);
             ctx.strokeStyle = `rgba(${lineBase}, ${a.toFixed(3)})`;
             ctx.lineWidth = 0.7;
             ctx.beginPath();
@@ -90,13 +90,17 @@ export function AmbientCanvas() {
         }
 
         const color =
-          p.hue === "cyan"
+          p.hue === "purple"
             ? isLight
-              ? `rgba(8, 145, 178, ${(p.alpha * 0.65).toFixed(3)})`
-              : `rgba(34, 211, 238, ${p.alpha.toFixed(3)})`
-            : isLight
-              ? `rgba(5, 150, 105, ${(p.alpha * 0.65).toFixed(3)})`
-              : `rgba(52, 211, 153, ${p.alpha.toFixed(3)})`;
+              ? `rgba(109, 74, 255, ${(p.alpha * 0.6).toFixed(3)})`
+              : `rgba(155, 123, 255, ${p.alpha.toFixed(3)})`
+            : p.hue === "cyan"
+              ? isLight
+                ? `rgba(8, 145, 178, ${(p.alpha * 0.6).toFixed(3)})`
+                : `rgba(57, 213, 232, ${p.alpha.toFixed(3)})`
+              : isLight
+                ? `rgba(101, 163, 13, ${(p.alpha * 0.6).toFixed(3)})`
+                : `rgba(198, 255, 61, ${(p.alpha * 0.85).toFixed(3)})`;
 
         ctx.fillStyle = color;
         ctx.beginPath();
@@ -117,16 +121,16 @@ export function AmbientCanvas() {
 
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden>
-      {/* Ambient atmospheric light orbs */}
-      <div className="absolute -right-40 -top-44 h-[520px] w-[520px] rounded-full bg-accent-500/[0.11] blur-[120px] animate-pulse-glow" />
+      {/* Stadium floodlight atmospheric orbs */}
+      <div className="absolute -right-40 -top-44 h-[520px] w-[520px] rounded-full bg-accent-500/[0.08] blur-[130px] animate-pulse-glow" />
       <div
-        className="absolute -left-44 top-1/4 h-[440px] w-[440px] rounded-full bg-cyanx/[0.08] blur-[110px] animate-pulse-glow"
+        className="absolute -left-44 top-1/4 h-[460px] w-[460px] rounded-full bg-cyanx/[0.08] blur-[120px] animate-pulse-glow"
         style={{ animationDelay: "1.8s" }}
       />
-      <div className="absolute bottom-[-160px] left-1/3 h-[420px] w-[520px] rounded-full bg-info/[0.06] blur-[120px]" />
-      {/* Subtle architectural pitch grid faded radially */}
+      <div className="absolute bottom-[-160px] left-1/3 h-[440px] w-[560px] rounded-full bg-stadium/[0.08] blur-[130px]" />
+      {/* Subtle tactical pitch grid faded radially */}
       <div
-        className="absolute inset-0 pitch-grid opacity-[0.38]"
+        className="absolute inset-0 pitch-grid opacity-[0.42]"
         style={{
           maskImage: "radial-gradient(ellipse 80% 65% at 50% 0%, black 15%, transparent 78%)",
           WebkitMaskImage: "radial-gradient(ellipse 80% 65% at 50% 0%, black 15%, transparent 78%)",

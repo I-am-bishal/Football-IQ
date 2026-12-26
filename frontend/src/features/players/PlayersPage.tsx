@@ -177,7 +177,7 @@ export default function PlayersPage() {
                             onChange={() => toggle(p.id)}
                             aria-label={`Select ${p.name} for comparison`}
                             title={full ? `You can compare up to ${MAX_COMPARE} players` : undefined}
-                            className="h-4 w-4 cursor-pointer rounded border-ink-500 bg-ink-900 accent-emerald-500"
+                            className="h-4 w-4 cursor-pointer rounded border-ink-500 bg-ink-900 accent-[#C6FF3D]"
                           />
                         </td>
                         <td className="px-4 py-3">

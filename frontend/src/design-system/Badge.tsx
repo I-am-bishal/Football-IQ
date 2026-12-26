@@ -8,7 +8,7 @@ type Tone = "neutral" | "accent" | "warn" | "info";
 
 const tones: Record<Tone, string> = {
   neutral: "border-ink-600/80 bg-ink-800/70 text-mist-300",
-  accent: "border-accent-500/35 bg-accent-500/10 text-accent-300 shadow-[0_0_16px_-6px_rgba(16,185,129,0.5)]",
+  accent: "border-accent-400/40 bg-accent-500/10 text-accent-300 shadow-[0_0_16px_-6px_rgba(198,255,61,0.42)]",
   warn: "border-warn/35 bg-warn/10 text-warn",
   info: "border-info/35 bg-info/10 text-info",
 };

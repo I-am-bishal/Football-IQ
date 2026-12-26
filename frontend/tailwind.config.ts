@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 /**
- * Football IQ design tokens.
+ * Football IQ design tokens — Midnight Obsidian + Electric Volt + Ice Cyan + Stadium Purple.
  * Driven by RGB CSS variables in src/index.css so dark & light modes
  * support Tailwind opacity modifiers (e.g. bg-ink-850/70) cleanly.
  */
@@ -34,6 +34,7 @@ export default {
           600: rgb("--accent-600"),
         },
         cyanx: rgb("--cyanx"),
+        stadium: rgb("--stadium"),
         up: rgb("--up"),
         down: rgb("--down"),
         warn: rgb("--warn"),
@@ -60,12 +61,8 @@ export default {
           "50%": { transform: "translate3d(0, -14px, 0) rotate(1.5deg)" },
         },
         "pulse-glow": {
-          "0%, 100%": { opacity: "0.45", transform: "scale(1)" },
-          "50%": { opacity: "0.85", transform: "scale(1.06)" },
-        },
-        "border-spin": {
-          "0%": { "--border-angle": "0deg" } as Record<string, string>,
-          "100%": { "--border-angle": "360deg" } as Record<string, string>,
+          "0%, 100%": { opacity: "0.42", transform: "scale(1)" },
+          "50%": { opacity: "0.78", transform: "scale(1.06)" },
         },
       },
       animation: {

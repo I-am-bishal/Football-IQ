@@ -15,7 +15,7 @@ export function ScenarioPanel({ playerId }: { playerId: number }) {
   const base = d.baselineEur ?? 1;
   const tint = (v: number) => {
     const r = Math.max(-0.6, Math.min(0.6, v / base - 1));
-    return r >= 0 ? `rgba(52,211,153,${(r / 0.6) * 0.28})` : `rgba(251,191,36,${(-r / 0.6) * 0.28})`;
+    return r >= 0 ? `rgba(198,255,61,${(r / 0.6) * 0.24})` : `rgba(255,184,77,${(-r / 0.6) * 0.26})`;
   };
   return (
     <Card>
