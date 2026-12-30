@@ -13,7 +13,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Club, Player, PlayerStatistic, Season
@@ -113,7 +113,7 @@ def _group_rows(rows: Iterable[Any]) -> dict[tuple[int, str], list[dict[str, Any
 _STAT_COLUMNS = (
     PlayerStatistic.player_id,
     Season.label.label("season"),
-    Club.name.label("club"),
+    func.coalesce(Club.name, PlayerStatistic.club_name).label("club"),  # untracked clubs are stored by name only
     PlayerStatistic.appearances,
     PlayerStatistic.minutes,
     PlayerStatistic.goals,
@@ -132,7 +132,7 @@ def player_seasons(db: Session, player_id: int) -> list[SeasonTotals]:
     rows = db.execute(
         select(*_STAT_COLUMNS)
         .join(Season, Season.id == PlayerStatistic.season_id)
-        .join(Club, Club.id == PlayerStatistic.club_id)
+        .outerjoin(Club, Club.id == PlayerStatistic.club_id)
         .where(PlayerStatistic.player_id == player_id)
     ).all()
     totals = [aggregate_season(season, group) for (_, season), group in _group_rows(rows).items()]
@@ -144,7 +144,7 @@ def peer_group_totals(db: Session, season_id: int, position_group: str) -> list[
     rows = db.execute(
         select(*_STAT_COLUMNS)
         .join(Season, Season.id == PlayerStatistic.season_id)
-        .join(Club, Club.id == PlayerStatistic.club_id)
+        .outerjoin(Club, Club.id == PlayerStatistic.club_id)
         .join(Player, Player.id == PlayerStatistic.player_id)
         .where(PlayerStatistic.season_id == season_id, Player.position_group == position_group)
     ).all()

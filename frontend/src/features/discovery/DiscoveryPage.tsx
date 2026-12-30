@@ -37,7 +37,6 @@ export default function DiscoveryPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Model Discovery"
         title="Valuation gaps"
         description="Players whose recorded value differs most from what a stats-only model suggests. A lead to investigate, not a verdict."
       />
@@ -99,10 +98,10 @@ export default function DiscoveryPage() {
                   </thead>
                   <tbody className="divide-y divide-ink-700/50">
                     {d.rows.map((r) => (
-                      <tr key={r.player.id} className="hover:bg-ink-800/50">
+                      <tr key={r.player.id} className="transition-colors hover:bg-ink-700/30">
                         <td className="px-5 py-2.5">
                           <Link to={`/players/${r.player.id}`} className="flex items-center gap-3">
-                            <PlayerAvatar name={r.player.name} size="sm" />
+                            <PlayerAvatar name={r.player.name} src={r.player.imageUrl} size="sm" />
                             <span>
                               <span className="block font-medium text-mist-100">{r.player.name}</span>
                               <span className="block text-xs text-mist-400">{r.player.position} · {r.player.club} · {r.player.age}</span>
@@ -140,7 +139,7 @@ export default function DiscoveryPage() {
             <summary className="cursor-pointer">How the score works, and what it cannot tell you</summary>
             <p className="mt-2 max-w-3xl">{d.method}</p>
             <ul className="mt-2 list-disc space-y-1 pl-4">{d.caveats.map((c) => <li key={c}>{c}</li>)}</ul>
-            <p className="mt-2">Markers: Volt green = model estimate, white = recorded value.</p>
+            <p className="mt-2">Markers: green = model estimate, white = recorded value.</p>
           </details>
         </div>
       )}

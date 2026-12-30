@@ -1,8 +1,6 @@
 import { lazy, Suspense } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
-import { AnimatePresence } from "framer-motion";
+import { Route, Routes } from "react-router-dom";
 import { AppShell } from "@/components/layout/AppShell";
-import { PageTransition } from "@/components/motion/MotionPrimitives";
 import { Skeleton } from "@/design-system";
 import NotFoundPage from "@/features/NotFoundPage";
 
@@ -13,49 +11,35 @@ const PlayerPage = lazy(() => import("@/features/players/PlayerPage"));
 const ComparePage = lazy(() => import("@/features/compare/ComparePage"));
 const DiscoveryPage = lazy(() => import("@/features/discovery/DiscoveryPage"));
 const LabPage = lazy(() => import("@/features/lab/LabPage"));
+const LoginPage = lazy(() => import("@/features/account/LoginPage"));
+const WatchlistPage = lazy(() => import("@/features/account/WatchlistPage"));
 const AssistantPage = lazy(() => import("@/features/assistant/AssistantPage"));
 
 function PageFallback() {
   return (
-    <div className="space-y-5" aria-busy="true" aria-label="Loading page">
-      <div className="space-y-2">
-        <Skeleton className="h-3 w-24" />
-        <Skeleton className="h-8 w-64" />
-      </div>
-      <Skeleton className="h-36 w-full rounded-2xl" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 w-full rounded-2xl" />
-        ))}
-      </div>
-      <Skeleton className="h-72 w-full rounded-2xl" />
+    <div className="space-y-4" aria-busy="true" aria-label="Loading page">
+      <Skeleton className="h-8 w-56" />
+      <Skeleton className="h-40 w-full" />
+      <Skeleton className="h-64 w-full" />
     </div>
   );
 }
 
-function AnimatedOutlet({ children }: { children: React.ReactNode }) {
-  const { pathname } = useLocation();
-  return (
-    <AnimatePresence mode="wait" initial={false}>
-      <PageTransition key={pathname}>{children}</PageTransition>
-    </AnimatePresence>
-  );
-}
-
 export default function App() {
-  const location = useLocation();
   return (
     <Suspense fallback={<PageFallback />}>
-      <Routes location={location}>
+      <Routes>
         <Route element={<AppShell />}>
-          <Route index element={<AnimatedOutlet><DashboardPage /></AnimatedOutlet>} />
-          <Route path="players" element={<AnimatedOutlet><PlayersPage /></AnimatedOutlet>} />
-          <Route path="players/:id" element={<AnimatedOutlet><PlayerPage /></AnimatedOutlet>} />
-          <Route path="compare" element={<AnimatedOutlet><ComparePage /></AnimatedOutlet>} />
-          <Route path="discovery" element={<AnimatedOutlet><DiscoveryPage /></AnimatedOutlet>} />
-          <Route path="lab" element={<AnimatedOutlet><LabPage /></AnimatedOutlet>} />
-          <Route path="assistant" element={<AnimatedOutlet><AssistantPage /></AnimatedOutlet>} />
-          <Route path="*" element={<AnimatedOutlet><NotFoundPage /></AnimatedOutlet>} />
+          <Route index element={<DashboardPage />} />
+          <Route path="players" element={<PlayersPage />} />
+          <Route path="players/:id" element={<PlayerPage />} />
+          <Route path="compare" element={<ComparePage />} />
+          <Route path="discover" element={<DiscoveryPage />} />
+          <Route path="lab" element={<LabPage />} />
+          <Route path="assistant" element={<AssistantPage />} />
+          <Route path="login" element={<LoginPage />} />
+          <Route path="watchlists" element={<WatchlistPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </Suspense>

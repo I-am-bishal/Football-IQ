@@ -30,6 +30,9 @@ class PlayerOut(CamelModel):
     # Explicit alias: the camelCase generator would otherwise emit 'valueChange12M'.
     value_change_12m: float | None = Field(alias="valueChange12m")
     data_label: DataLabel
+    # Photo URL exactly as imported (only present when the importer asserted the right to use it) and shirt number (null = unknown).
+    image_url: str | None = None
+    shirt_number: int | None = None
 
 
 class SeasonStatOut(CamelModel):
@@ -55,6 +58,10 @@ class ValuationOut(CamelModel):
 class PlayerDetailOut(PlayerOut):
     stats: list[SeasonStatOut]
     valuations: list[ValuationOut]
+    # identity facts; null = the source does not provide them
+    full_name: str | None = None
+    nickname: str | None = None
+    date_of_birth: date | None = None
 
 
 # ---- filters ----
@@ -91,12 +98,25 @@ class SourceOut(CamelModel):
     retrieved_at: datetime | None
 
 
+class CoverageOut(CamelModel):
+    """How much of each kind of data is loaded, so the UI can say "unavailable" for the rest instead of implying completeness."""
+
+    players: int
+    with_statistics: int
+    with_transfers: int
+    with_achievements: int
+    with_valuation_history: int  # two or more recorded valuations
+    statistic_seasons: int
+    images_enabled: bool  # server switch; false = no photo URL is ever returned
+
+
 class MetaOut(CamelModel):
     """What kind of data the database holds, so the UI can show honest provenance banners."""
 
     labels: dict[str, int]  # data label -> number of players
     updated_at: date | None  # latest recorded valuation date
     sources: list[SourceOut] = []  # attribution for the data behind the labels
+    coverage: CoverageOut | None = None
 
 
 # ---- dashboard ----

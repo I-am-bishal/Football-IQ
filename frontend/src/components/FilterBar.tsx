@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
+import { RotateCcw, Search } from "lucide-react";
 import { Button, Card, Field, Select, TextInput } from "@/design-system";
 import type { FilterOptions, PlayerFilters, PositionGroup } from "@/types";
 
@@ -55,6 +55,7 @@ export function FilterBar({ options, filters, onChange, onReset, activeCount, sh
   const [q, setQ] = useState(filters.q ?? "");
   useEffect(() => setQ(filters.q ?? ""), [filters.q]);
 
+  // Debounce free-text search into the URL.
   useEffect(() => {
     if (!showSearch || q === (filters.q ?? "")) return;
     const t = setTimeout(() => onChange({ q: q.trim() || undefined }), 300);
@@ -62,13 +63,13 @@ export function FilterBar({ options, filters, onChange, onReset, activeCount, sh
   }, [q, showSearch, filters.q, onChange]);
 
   return (
-    <Card className="p-4 sm:p-5">
+    <Card className="p-4">
       {showSearch && (
         <div className="mb-4">
           <Field label="Search players or clubs">
             <TextInput
               icon={<Search className="h-4 w-4" aria-hidden />}
-              placeholder="Try Erling Haaland, Real Madrid, Premier League…"
+              placeholder="Try a name or club…"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               aria-label="Search players or clubs"
@@ -126,29 +127,20 @@ export function FilterBar({ options, filters, onChange, onReset, activeCount, sh
         <NumberField label="Min age" value={filters.ageMin} onCommit={(v) => onChange({ ageMin: v })} placeholder="16" min={15} max={45} />
         <NumberField label="Max age" value={filters.ageMax} onCommit={(v) => onChange({ ageMax: v })} placeholder="40" min={15} max={45} />
         <NumberField
-          label="Min (€M)"
+          label="Min value (€M)"
           value={filters.valueMin != null ? filters.valueMin / 1e6 : undefined}
           onCommit={(v) => onChange({ valueMin: v == null ? undefined : v * 1e6 })}
           placeholder="0"
         />
         <NumberField
-          label="Max (€M)"
+          label="Max value (€M)"
           value={filters.valueMax != null ? filters.valueMax / 1e6 : undefined}
           onCommit={(v) => onChange({ valueMax: v == null ? undefined : v * 1e6 })}
           placeholder="Any"
         />
       </div>
-      <div className="mt-3.5 flex items-center justify-between border-t border-ink-700/45 pt-3">
-        <p className="inline-flex items-center gap-2 font-mono text-[11px] text-mist-400">
-          <SlidersHorizontal className="h-3 w-3 text-accent-400" aria-hidden />
-          {activeCount ? (
-            <span>
-              <span className="font-semibold text-accent-300">{activeCount}</span> filter{activeCount > 1 ? "s" : ""} active
-            </span>
-          ) : (
-            "No filters applied"
-          )}
-        </p>
+      <div className="mt-3 flex items-center justify-between">
+        <p className="text-xs text-mist-500">{activeCount ? `${activeCount} filter${activeCount > 1 ? "s" : ""} active` : "No filters applied"}</p>
         <Button size="sm" variant="ghost" onClick={onReset} disabled={!activeCount} icon={<RotateCcw className="h-3.5 w-3.5" aria-hidden />}>
           Reset
         </Button>

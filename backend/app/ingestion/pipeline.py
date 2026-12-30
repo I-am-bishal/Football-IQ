@@ -36,7 +36,7 @@ from app.ingestion.cleaning import (
     parse_int,
     required_text,
 )
-from app.models import Club, DataLabel, DataSource, IngestionRun, League, MarketValuation, Player, PlayerStatistic, Season
+from app.models import Club, DataLabel, DataSource, IngestionRun, League, MarketValuation, Player, PlayerAchievement, PlayerStatistic, Season, Transfer
 
 log = logging.getLogger(__name__)
 
@@ -314,13 +314,22 @@ class Ingestor:
             image = None
             self._warn(f, "image_url must be https: dropped")
 
+        full_name = optional_text(raw.get("full_name"), 200)
+        nickname = optional_text(raw.get("nickname"), 80)
+        shirt = None
+        if not is_null(raw.get("shirt_number")):
+            try:
+                shirt = parse_int(raw.get("shirt_number"), "shirt_number", 1, 99)
+            except RowError:
+                self._warn(f, "shirt_number invalid: dropped")
+
         club = required_text(raw.get("club_name"), "club_name", 160)
         league = required_text(raw.get("league_name"), "league_name", 120)
         country = required_text(raw.get("league_country"), "league_country", 80)
         return {
             "source_player_id": spid, "name": name, "name_search": normalize_text(name), "dob": dob, "nationality": nationality,
             "position": position, "position_group": group, "foot": foot, "height_cm": height, "contract_expires": contract,
-            "image_url": image, "_club": (club, league, country),
+            "image_url": image, "full_name": full_name, "nickname": nickname, "shirt_number": shirt, "_club": (club, league, country),
         }
 
     def load_players(self, fh: BinaryIO) -> None:
@@ -364,7 +373,7 @@ class Ingestor:
         stats.rows_ok += len(rows)
 
     def _upsert_players(self, rows: list[dict[str, Any]], existing: set[str]) -> None:
-        cols = ["name", "name_search", "dob", "nationality", "position", "position_group", "foot", "height_cm", "current_club_id", "contract_expires", "image_url", "data_label"]
+        cols = ["name", "name_search", "dob", "nationality", "position", "position_group", "foot", "height_cm", "current_club_id", "contract_expires", "image_url", "full_name", "nickname", "shirt_number", "data_label"]
         for i in range(0, len(rows), CHUNK):
             chunk = rows[i : i + CHUNK]
             stmt = pg_insert(Player).values(chunk)
@@ -458,10 +467,11 @@ class Ingestor:
                     raise RowError(f"season '{season}' must look like 2024/25")
                 club_name = required_text(raw.get("club_name"), "club_name", 160)
                 club_id = self._club_by_name(club_name)
-                if club_id is None:
-                    raise RowError(f"unknown club '{club_name}' (add it to players.csv or clubs.csv)")
-                if club_id == "ambiguous":
-                    raise RowError(f"club name '{club_name}' matches more than one club")
+                # A club outside the tracked set (or a name shared by several clubs) is kept by name only: the season still counts.
+                if club_id == "ambiguous" or club_id is None:
+                    club_id, club_key = None, club_name
+                else:
+                    club_key = None
                 competition = required_text(raw.get("competition"), "competition", 80)
                 appearances = parse_int(raw.get("appearances"), "appearances", 0, spec.MAX_APPEARANCES)
                 minutes = parse_int(raw.get("minutes"), "minutes", 0, spec.MAX_MINUTES)
@@ -480,9 +490,15 @@ class Ingestor:
                     "pass_pct": optional_float(raw.get("pass_pct"), "pass_pct", 0, 100),
                     "tackles": optional_int(raw.get("tackles"), "tackles", 0, 5000),
                     "interceptions": optional_int(raw.get("interceptions"), "interceptions", 0, 5000),
+                    "yellow_cards": optional_int(raw.get("yellow_cards"), "yellow_cards", 0, spec.MAX_YELLOWS),
+                    "red_cards": optional_int(raw.get("red_cards"), "red_cards", 0, spec.MAX_REDS),
+                    "clean_sheets": optional_int(raw.get("clean_sheets"), "clean_sheets", 0, spec.MAX_CLEAN_SHEETS),
+                    "rating": optional_float(raw.get("rating"), "rating", 0, 10),
+                    "is_international": _parse_bool(raw.get("is_international")),
+                    "club_name": club_key,
                     "season": season, "source_id": self.source_id, "data_label": self.meta.label,
                 }
-                key = (pid, season, club_id, competition)
+                key = (pid, season, club_id, club_key, competition)
                 prev = keep.get(key)
                 if prev is not None:
                     if all(prev[k] == row[k] for k in row):
@@ -498,9 +514,104 @@ class Ingestor:
             r = dict(r)
             r["season_id"] = season_ids[r.pop("season")]
             rows.append(r)
-        cols = ["appearances", "minutes", "goals", "assists", "xg", "xa", "key_passes", "pass_pct", "tackles", "interceptions", "data_label"]
+        cols = ["appearances", "minutes", "goals", "assists", "xg", "xa", "key_passes", "pass_pct", "tackles", "interceptions",
+                "yellow_cards", "red_cards", "clean_sheets", "rating", "is_international", "data_label"]
         self._upsert(PlayerStatistic, rows, "uq_player_statistics_grain", cols, "statistics")
         stats.rows_ok += len(rows) + stats.duplicates_identical
+
+    # ---- transfers.csv
+    def load_transfers(self, fh: BinaryIO) -> None:
+        f = "transfers"
+        stats = self._stats(f)
+        keep: dict[tuple, dict[str, Any]] = {}
+        for line, raw in read_rows(f, fh):
+            stats.rows_in += 1
+            try:
+                if "__too_many_fields__" in raw:
+                    raise RowError("row has more fields than the header")
+                spid = required_text(raw.get("source_player_id"), "source_player_id", 64)
+                if spid not in self.players:
+                    raise RowError("unknown player (not in players.csv or earlier imports of this source)")
+                pid, dob = self.players[spid]
+                d = parse_date(raw.get("transfer_date"), "transfer_date")
+                if d > self.today:
+                    raise RowError("transfer_date is in the future (scheduled moves are not history)")
+                if d < spec.FIRST_TRANSFER_DATE:
+                    raise RowError(f"transfer_date before {spec.FIRST_TRANSFER_DATE.year}")
+                if (d - dob).days / 365.25 < spec.MIN_TRANSFER_AGE:
+                    raise RowError(f"transfer dated before the player was {spec.MIN_TRANSFER_AGE}: date error")
+                src = optional_text(raw.get("from_club_name"), 160) or ""
+                dst = optional_text(raw.get("to_club_name"), 160) or ""
+                if not src and not dst:
+                    raise RowError("transfer has neither a from-club nor a to-club")
+                fee = optional_int(raw.get("fee_eur"), "fee_eur", 0, spec.MAX_FEE_EUR)
+                row = {
+                    "player_id": pid, "transfer_date": d, "from_club_name": src, "to_club_name": dst,
+                    "from_club_id": self._known_club(src), "to_club_id": self._known_club(dst),
+                    "fee_eur": fee, "type": optional_text(raw.get("type"), 24), "source_id": self.source_id, "data_label": self.meta.label,
+                }
+                key = (pid, d, src, dst)
+                prev = keep.get(key)
+                if prev is not None:
+                    if prev["fee_eur"] == fee:
+                        stats.duplicates_identical += 1
+                        continue
+                    raise RowError("conflicting duplicate: same player, date and clubs with a different fee")
+                keep[key] = row
+            except RowError as exc:
+                self._reject(f, line, str(exc), raw)
+        self._upsert(Transfer, list(keep.values()), "uq_transfers_event", ["from_club_id", "to_club_id", "fee_eur", "type", "data_label"], "transfers")
+        stats.rows_ok += len(keep) + stats.duplicates_identical
+
+    def _known_club(self, name: str) -> int | None:
+        cid = self._club_by_name(name) if name else None
+        return cid if isinstance(cid, int) else None
+
+    # ---- achievements.csv
+    def load_achievements(self, fh: BinaryIO) -> None:
+        f = "achievements"
+        stats = self._stats(f)
+        keep: dict[tuple, dict[str, Any]] = {}
+        for line, raw in read_rows(f, fh):
+            stats.rows_in += 1
+            try:
+                if "__too_many_fields__" in raw:
+                    raise RowError("row has more fields than the header")
+                spid = required_text(raw.get("source_player_id"), "source_player_id", 64)
+                if spid not in self.players:
+                    raise RowError("unknown player (not in players.csv or earlier imports of this source)")
+                pid, _ = self.players[spid]
+                category = required_text(raw.get("category"), "category", 24).casefold()
+                if category not in spec.ACHIEVEMENT_CATEGORIES:
+                    raise RowError(f"category '{category}' must be one of: {', '.join(spec.ACHIEVEMENT_CATEGORIES)}")
+                title = required_text(raw.get("title"), "title", 200)
+                as_of = parse_date(raw.get("as_of"), "as_of")  # mandatory: when the source was checked
+                if as_of > self.today:
+                    raise RowError("as_of is in the future")
+                season = optional_text(raw.get("season"), 16) or ""
+                team = optional_text(raw.get("team"), 160) or ""
+                count = optional_int(raw.get("count"), "count", 1, spec.MAX_ACHIEVEMENT_COUNT) or 1
+                ref = optional_text(raw.get("reference_url"), 500)
+                if ref and not ref.lower().startswith(("https://", "http://")):
+                    ref = None
+                    self._warn(f, "reference_url must be http(s): dropped")
+                row = {
+                    "player_id": pid, "category": category, "title": title, "season": season, "team": team, "count": count,
+                    "detail": optional_text(raw.get("detail"), 500), "reference_url": ref, "as_of": as_of,
+                    "source_id": self.source_id, "data_label": self.meta.label,
+                }
+                key = (pid, category, title, season, team)
+                prev = keep.get(key)
+                if prev is not None:
+                    if prev["count"] == count and prev["as_of"] == as_of:
+                        stats.duplicates_identical += 1
+                        continue
+                    raise RowError("conflicting duplicate achievement for the same player, category, title, season and team")
+                keep[key] = row
+            except RowError as exc:
+                self._reject(f, line, str(exc), raw)
+        self._upsert(PlayerAchievement, list(keep.values()), "uq_player_achievements_item", ["count", "detail", "reference_url", "as_of", "data_label"], "achievements")
+        stats.rows_ok += len(keep) + stats.duplicates_identical
 
     # ---- shared upsert with created/updated counts (xmax = 0 means the row was freshly inserted)
     def _upsert(self, model: Any, rows: list[dict[str, Any]], constraint: str, update_cols: list[str], label: str) -> None:
@@ -510,6 +621,18 @@ class Ingestor:
             for (inserted,) in self.db.execute(stmt):
                 self.report.created[label] += 1 if inserted else 0
                 self.report.updated[label] += 0 if inserted else 1
+
+
+def _parse_bool(value: str | None) -> bool:
+    """Blank means False (the column is optional); anything other than a clear yes/no is rejected rather than guessed."""
+    if is_null(value):
+        return False
+    v = (value or "").strip().casefold()
+    if v in {"true", "1", "yes", "y"}:
+        return True
+    if v in {"false", "0", "no", "n"}:
+        return False
+    raise RowError(f"is_international '{value}' must be true or false")
 
 
 def insert_returning(model: Any, values: dict[str, Any]) -> Any:
@@ -525,7 +648,7 @@ def run_ingest(
     started_by: int | None = None,
     dry_run: bool = False,
 ) -> IngestReport:
-    """Import the given CSV files (keys: clubs, players, valuations, statistics). Always returns a report; never raises for bad data."""
+    """Import the given CSV files (keys: clubs, players, valuations, statistics, transfers, achievements). Always returns a report; never raises for bad data."""
     if meta.label not in ALLOWED_LABELS:
         raise ValueError(f"label must be one of {sorted(ALLOWED_LABELS)}")
     if not meta.name.strip():
@@ -537,7 +660,7 @@ def run_ingest(
     report = IngestReport(run_id=run.id, status="running", dry_run=dry_run)
 
     try:
-        if "players" not in files and not any(k in files for k in ("valuations", "statistics")):
+        if "players" not in files and not any(k in files for k in ("valuations", "statistics", "transfers", "achievements")):
             raise IngestError("nothing to import: provide at least a players file")
         ing = Ingestor(db, meta, report)
         ing.ensure_source()
@@ -551,6 +674,10 @@ def run_ingest(
             ing.load_valuations(files["valuations"])
         if "statistics" in files:
             ing.load_statistics(files["statistics"])
+        if "transfers" in files:
+            ing.load_transfers(files["transfers"])
+        if "achievements" in files:
+            ing.load_achievements(files["achievements"])
         if dry_run:
             db.rollback()
             report.status = "dry_run"

@@ -6,7 +6,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { AS_OF, SEASONS, buildDemoDataset } from "../src/api/demo/generate.ts";
+import { AS_OF, SEASONS, buildDemoDataset } from "../src/api/demo/generate";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(here, "../../data/sample/demo_dataset.json");

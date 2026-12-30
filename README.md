@@ -7,9 +7,9 @@ deployment and final docs arrive in Phase 6. The shipped demo dataset is synthet
 
 ## What works today
 
-**Frontend** (React, TypeScript, Vite, Tailwind): dashboard, player search, player profile, comparison center.
+**Frontend** (React, TypeScript, Vite, Tailwind): dashboard, player search (table or photo cards), player profile (photo hero, career timeline, performance dashboard, trophy cabinet), comparison center with career comparison.
 
-**Backend** (FastAPI, SQLAlchemy 2, PostgreSQL, Alembic): 44 endpoints, interactive docs at `/docs`.
+**Backend** (FastAPI, SQLAlchemy 2, PostgreSQL, Alembic): 47 endpoints, interactive docs at `/docs`.
 
 | Area | Endpoints |
 |---|---|
@@ -61,7 +61,7 @@ Tests (use a separate `footballiq_test` database; the harness refuses to run aga
 
 ```bash
 createdb footballiq_test          # first time only; owner must be the app role
-cd backend && pytest              # 159 backend tests + 21 ML tests
+cd backend && pytest              # 160 backend tests + 21 ML tests
 cd frontend && npm run build      # typecheck + production build
 ```
 
@@ -125,10 +125,42 @@ data/sample/demo_dataset.json                        generated: `cd frontend && 
 ## Known limits / not built yet
 
 - **Real data:** a user-supplied Transfermarkt-style export (players + transfer-date values, no match stats) was imported and model H trained on it; model S needs statistics (see `docs/ML_METHODOLOGY.md`). Provenance of that file's licence is not recorded.
-- League/club pages, saved scouting notes (the table exists, no UI), frontend login/watchlist screens, deployment guide, full API reference.
+- League/club pages, saved scouting notes (the table exists, no UI), a full API reference (the interactive one is at `/docs`).
+- Deployment files (`render.yaml`, `backend/Dockerfile`, `frontend/vercel.json`) are written to `docs/DEPLOYMENT.md` but have **not been run**: the build sandbox could not pull Docker images or reach Render/Vercel.
+- The rate limiter is in-memory (single instance). Refresh tokens are kept in localStorage (see `frontend/src/api/session.ts`).
+- Dashboard summary is cached 2 min per filter set; the first uncached load on ~46k players takes ~2 s.
 - Admin-triggered retraining (retraining is CLI-only).
 - The assistant is keyword/rule based: it will misread unusual phrasing (and says so when it cannot parse a request).
 - The browser-only demo mode has no model: model pages show "unavailable" instead of faking numbers, and the PDF button is hidden.
 - PDFs use built-in fonts (Latin-1): other alphabets are transliterated or shown as `?`.
 - Players without a recorded valuation are not listed. The rate limiter is per process (use Redis for several workers).
 - `docker-compose.yml` has not been run in the build environment (no Docker daemon there).
+
+
+## Phase 6
+Sign-in/registration and watchlist screens (live mode; the browser-only demo has no accounts), "Add to watchlist" on player profiles, a dashboard cache, and deployment files and guide: `docs/DEPLOYMENT.md`.
+
+## UI redesign (Phase 6b)
+Frontend-only visual and interaction overhaul; no backend, API, route or data-logic changes.
+* **Themes:** dark (default) and light, switched from the header; colours are CSS variables in `src/index.css` (`--ink-*`, `--mist-*`, `--accent-*`, `--chart-*`), remembered per browser.
+* **Motion:** Framer Motion only (no GSAP/three.js): page transitions, scroll reveals, sliding nav indicator, magnetic primary buttons, pointer-tilt stat cards, animated counters, a CSS-3D floating hero fed by real API data, animated gradient borders, and a light particle canvas.
+  All of it is turned off or reduced under `prefers-reduced-motion`; pointer effects are off on touch devices; the canvas pauses in background tabs and uses fewer particles on small screens.
+* **Components:** `components/fx/*` (effects), `Menu` (accessible dropdown), `ConfirmDialog` (replaces `window.confirm`), `layout/HeaderMenu` (appearance + account), footer, skip-to-content link.
+* Keyboard: menu arrows/Home/End/Esc, dialog focus trap and Esc, visible focus rings. Charts follow the active theme.
+* Known limits: the hero's 3D scene is hidden below the `sm` breakpoint; fonts load from Google Fonts (falls back to system fonts if blocked).
+
+
+## Player profile, career, achievements
+
+`GET /players/{id}/career`, `/performance` and `/achievements` return only what is loaded. Anything missing is `null` or `available: false`, and the UI says "Data unavailable". Nothing is estimated.
+
+- **Career** comes from `transfers.csv` (real moves, as written in the source).
+- **Performance** totals cover only the seasons and competitions loaded, not necessarily the whole career, and say so.
+- **Achievements** need a sourced file with an `as_of` date per row. A category with no rows is shown as "nothing recorded", not zero.
+- **Photos** are hotlinked from `image_url` and are only imported with `--images-licensed`. Whether you may use those images is your decision.
+
+See `docs/DATA_FORMAT.md` for the file formats.
+
+Also: `GET /players/{id}/valuation-analysis` (peak, largest fall, growth, fee vs recorded value; recorded valuations only), a data-coverage block on `/meta`, and the `PLAYER_IMAGES_ENABLED` switch (default off).
+
+Motion: Framer Motion only (no GSAP, Three.js or Lenis). Word-by-word headlines (`SplitText`), a scroll-progress bar and scroll-aware header, a once-per-session intro, and a pointer-following glow on every card. All of it is skipped under `prefers-reduced-motion`; pointer effects need a mouse-like device.

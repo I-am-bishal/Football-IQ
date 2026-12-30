@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import time
 
 from sqlalchemy import Date, DateTime, String, and_, case, cast, distinct, func, select, true
 from sqlalchemy.orm import Session
@@ -37,7 +38,32 @@ YOUNG_MAX_AGE = 21
 SCATTER_LIMIT = 3000
 
 
+_CACHE: dict[tuple, tuple[float, DashboardOut]] = {}
+CACHE_TTL_SECONDS = 120
+CACHE_MAX_ENTRIES = 64
+
+
+def clear_cache() -> None:
+    _CACHE.clear()
+
+
 def dashboard(db: Session, f: PlayerFilters) -> DashboardOut:
+    """Cached briefly: the summary scans every player's latest valuation (about 12 queries). The key includes the newest valuation and
+    ingestion-run ids, so new data shows up at once; the TTL only bounds staleness of age-derived numbers."""
+    version = (db.scalar(select(func.max(MarketValuation.id))), db.scalar(select(func.count(MarketValuation.id))))
+    key = (repr(f), version)
+    hit = _CACHE.get(key)
+    now = time.monotonic()
+    if hit and now - hit[0] < CACHE_TTL_SECONDS:
+        return hit[1]
+    out = _compute_dashboard(db, f)
+    if len(_CACHE) >= CACHE_MAX_ENTRIES:
+        _CACHE.clear()
+    _CACHE[key] = (now, out)
+    return out
+
+
+def _compute_dashboard(db: Session, f: PlayerFilters) -> DashboardOut:
     rm = PlayerReadModel()
     where = and_(true(), *rm.conditions(f))
     value = rm.snap.c.current_value

@@ -17,13 +17,10 @@ function qs(params: Record<string, unknown>): string {
   return s ? `?${s}` : "";
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function get<T>(path: string): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, {
-      ...init,
-      headers: { Accept: "application/json", ...init?.headers },
-    });
+    res = await fetch(`${BASE}${path}`, { headers: { Accept: "application/json" } });
   } catch {
     throw new ApiError("Cannot reach the Football IQ API. Is the backend running?", 0);
   }
@@ -40,13 +37,26 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-const get = <T>(path: string) => request<T>(path);
-const post = <T>(path: string, body: unknown) =>
-  request<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+async function post<T>(path: string, body: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, { method: "POST", headers: { Accept: "application/json", "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  } catch {
+    throw new ApiError("Cannot reach the Football IQ API. Is the backend running?", 0);
+  }
+  if (!res.ok) {
+    let detail: unknown = res.statusText;
+    try {
+      const j = await res.json();
+      detail = j?.detail ?? j?.message ?? detail;
+    } catch {
+      /* non-JSON error body */
+    }
+    const text = typeof detail === "string" ? detail : Array.isArray(detail) ? detail.map((d) => d?.msg ?? "").filter(Boolean).join("; ") : "Request failed.";
+    throw new ApiError(text || "Request failed.", res.status);
+  }
+  return (await res.json()) as T;
+}
 
 const filterParams = (f: PlayerFilters) => ({
   q: f.q,
@@ -61,25 +71,22 @@ const filterParams = (f: PlayerFilters) => ({
 });
 
 export const liveApi: FootballApi = {
+  meta: () => get("/meta"),
+  prediction: (id) => get(`/players/${id}/prediction`),
+  career: (id) => get(`/players/${id}/career`),
+  valuationAnalysis: (id) => get(`/players/${id}/valuation-analysis`),
+  performance: (id) => get(`/players/${id}/performance`),
+  achievements: (id) => get(`/players/${id}/achievements`),
+  discovery: (q) =>
+    get(`/discovery/valuation-gaps${qs({ direction: q.direction, position: q.position, age_max: q.ageMax, value_max: q.valueMax, min_minutes: q.minMinutes, only_outside_interval: q.onlyOutsideInterval ? "true" : undefined, page: q.page, page_size: q.pageSize })}`),
+  scenarios: (id) => get(`/players/${id}/scenarios`),
+  assistant: (message) => post("/assistant/query", { message }),
+  customPrediction: (body) => post("/predict/custom", body),
+  reportUrl: (id) => `${BASE}/players/${id}/report.pdf`,
   filterOptions: () => get("/filters/options"),
   dashboard: (f) => get(`/dashboard/summary${qs(filterParams(f))}`),
   searchPlayers: (q: PlayerQuery) =>
     get(`/players${qs({ ...filterParams(q), sort: q.sort, dir: q.dir, page: q.page, page_size: q.pageSize })}`),
   player: (id) => get(`/players/${id}`),
   compare: (ids, season) => get(`/compare${qs({ ids: ids.join(","), season })}`),
-  prediction: (id) => get(`/players/${id}/prediction`),
-  scenarios: (id) => get(`/players/${id}/scenarios`),
-  discovery: (q) =>
-    get(
-      `/discovery/valuation-gaps${qs({
-        ...filterParams(q),
-        direction: q.direction,
-        min_minutes: q.minMinutes,
-        only_outside_interval: q.onlyOutsideInterval,
-        page: q.page,
-        page_size: q.pageSize,
-      })}`,
-    ),
-  customPrediction: (input) => post("/predict/custom", input),
-  assistant: (message) => post("/assistant/query", { message }),
 };

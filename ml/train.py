@@ -120,6 +120,13 @@ def baseline_predict(variant: str, train: pd.DataFrame, target: pd.DataFrame) ->
 def run_variant(variant: str, frames: dict, cfg: dict, art_root: Path) -> dict:
     numeric, categorical = feature_columns(variant)
     rows = training_rows(frames, variant, tuple(cfg["features"]["lag_days"]), cfg["features"]["min_minutes_for_rate"])
+    if variant == "S":
+        # Variant S is a performance model. Without match statistics it would only learn age and position: refuse rather than mislead.
+        covered = float(rows["minutes_l1"].notna().mean()) if len(rows) and "minutes_l1" in rows else 0.0
+        min_cov = cfg.get("min_stats_coverage", 0.25)
+        if covered < min_cov:
+            print(f"[S] skipped: only {covered:.1%} of snapshot rows have last-season statistics (needs {min_cov:.0%}). Import match statistics to train the stats-only model.")
+            return {}
     if len(rows) < cfg["min_rows"]:
         raise SystemExit(f"[{variant}] only {len(rows)} usable snapshot rows (< {cfg['min_rows']}). Import more data before training.")
     sp = chronological_split(rows["asof_date"], cfg["split"]["train_frac"], cfg["split"]["val_frac"])
@@ -242,6 +249,8 @@ def main(argv: list[str] | None = None) -> int:
     frames = load_frames()
     for v in a.variants:
         m = run_variant(v, frames, cfg, a.artifacts)
+        if not m:
+            continue
         if not a.no_register:
             register(m)
             print(f"[{v}] registered {m['version']} as active")

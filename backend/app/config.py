@@ -26,6 +26,9 @@ class Settings(BaseSettings):
     rate_limit_enabled: bool = True
     require_auth_for_data: bool = False
     # Model serving (custom predictions, scenarios). Defaults point at the repo's ml/ folder next to backend/.
+    # Player photos. OFF by default: the API never returns an image URL unless this is true, whatever is stored in the database.
+    # Turn it on only after the image licences are verified (see docs/DATA_FORMAT.md, "Player images").
+    player_images_enabled: bool = False
     ml_repo_root: str = ""
     ml_artifacts_dir: str = ""
 

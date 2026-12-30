@@ -20,6 +20,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy import ColumnElement, Float, Integer, Select, and_, case, cast, func, select, true
 from sqlalchemy.orm import aliased
 
+from app.config import get_settings
 from app.core.text import escape_like, normalize_text
 from app.models import Club, League, MarketValuation, Player
 from app.schemas.football import PlayerOut
@@ -141,6 +142,8 @@ class PlayerReadModel:
             self.snap.c.valuation_date,
             self.snap.c.change12m.label("value_change_12m"),
             Player.data_label,
+            Player.image_url,
+            Player.shirt_number,
         ]
 
     def players(self, f: PlayerFilters) -> Select[Any]:
@@ -171,4 +174,6 @@ def to_player_out(row: Any) -> PlayerOut:
         valuation_date=m["valuation_date"],
         value_change_12m=m["value_change_12m"],
         data_label=m["data_label"],
+        image_url=m["image_url"] if get_settings().player_images_enabled else None,
+        shirt_number=m["shirt_number"],
     )

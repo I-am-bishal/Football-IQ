@@ -18,3 +18,4 @@ shap:
   top_k: 6
   global_sample: 400
 min_rows: 300                 # refuse to train on fewer snapshot rows than this
+min_stats_coverage: 0.25     # variant S needs last-season stats for at least this share of snapshot rows

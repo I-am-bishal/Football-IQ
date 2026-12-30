@@ -13,19 +13,32 @@ CLUBS_REQUIRED = ("club_name", "league_name", "league_country")
 CLUBS_OPTIONAL = ("source_club_id",)
 
 PLAYERS_REQUIRED = ("source_player_id", "name", "date_of_birth", "nationality", "position", "club_name", "league_name", "league_country")
-PLAYERS_OPTIONAL = ("position_group", "foot", "height_cm", "contract_expires", "image_url")
+PLAYERS_OPTIONAL = ("position_group", "foot", "height_cm", "contract_expires", "image_url", "full_name", "nickname", "shirt_number")
 
 VALUATIONS_REQUIRED = ("source_player_id", "valuation_date", "value_eur")
 VALUATIONS_OPTIONAL = ("club_name",)
 
 STATISTICS_REQUIRED = ("source_player_id", "season", "club_name", "competition", "appearances", "minutes", "goals", "assists")
-STATISTICS_OPTIONAL = ("xg", "xa", "key_passes", "pass_pct", "tackles", "interceptions")
+STATISTICS_OPTIONAL = ("xg", "xa", "key_passes", "pass_pct", "tackles", "interceptions", "yellow_cards", "red_cards", "clean_sheets", "rating", "is_international")
+
+TRANSFERS_REQUIRED = ("source_player_id", "transfer_date")
+TRANSFERS_OPTIONAL = ("from_club_name", "to_club_name", "fee_eur", "type")
+
+# The achievement categories the app shows. `as_of` (the date the source was checked) is mandatory: nothing is shown without a source and a date.
+ACHIEVEMENT_CATEGORIES = (
+    "league_title", "champions_league", "domestic_cup", "international_trophy", "individual_award",
+    "golden_boot", "ballon_dor", "player_of_the_season", "national_team", "record",
+)
+ACHIEVEMENTS_REQUIRED = ("source_player_id", "category", "title", "as_of")
+ACHIEVEMENTS_OPTIONAL = ("season", "team", "count", "detail", "reference_url")
 
 FILE_COLUMNS = {
     "clubs": (CLUBS_REQUIRED, CLUBS_OPTIONAL),
     "players": (PLAYERS_REQUIRED, PLAYERS_OPTIONAL),
     "valuations": (VALUATIONS_REQUIRED, VALUATIONS_OPTIONAL),
     "statistics": (STATISTICS_REQUIRED, STATISTICS_OPTIONAL),
+    "transfers": (TRANSFERS_REQUIRED, TRANSFERS_OPTIONAL),
+    "achievements": (ACHIEVEMENTS_REQUIRED, ACHIEVEMENTS_OPTIONAL),
 }
 
 # Text that means "this value is unknown". Unknown is stored as NULL, never as zero.
@@ -61,6 +74,13 @@ MAX_GOALS = 100
 MAX_ASSISTS = 80
 MAX_MINUTES_PER_APPEARANCE = 120   # 90 + extra time; more means minutes and appearances disagree
 MAX_XG = 100.0
+MAX_YELLOWS = 100             # per season row
+MAX_REDS = 20
+MAX_CLEAN_SHEETS = 80
+MAX_FEE_EUR = 500_000_000
+FIRST_TRANSFER_DATE = date(1990, 1, 1)
+MIN_TRANSFER_AGE = 6          # academy moves at 10-13 are real history; younger means a date error
+MAX_ACHIEVEMENT_COUNT = 100
 
 SEASON_PATTERN = r"^(\d{4})/(\d{2})$"
 

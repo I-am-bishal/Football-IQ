@@ -6,6 +6,7 @@ from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -83,6 +84,7 @@ class Player(Base):
         CheckConstraint(f"position_group IN ({sql_in(PositionGroup)})", name="position_group_valid"),
         CheckConstraint("foot IN ('Left', 'Right', 'Both')", name="foot_valid"),
         CheckConstraint("height_cm IS NULL OR height_cm BETWEEN 120 AND 230", name="height_range"),
+        CheckConstraint("shirt_number IS NULL OR shirt_number BETWEEN 1 AND 99", name="shirt_number_range"),
         CheckConstraint(_LABEL_CHECK, name="label_valid"),
         UniqueConstraint("source_id", "source_player_id", name="uq_players_source_player"),
         Index("ix_players_name_search_trgm", "name_search", postgresql_using="gin", postgresql_ops={"name_search": "gin_trgm_ops"}),
@@ -102,6 +104,9 @@ class Player(Base):
     current_club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"), index=True)
     contract_expires: Mapped[date | None] = mapped_column(Date)
     image_url: Mapped[str | None] = mapped_column(String(500))  # only set when the image is licensed
+    full_name: Mapped[str | None] = mapped_column(String(200))
+    nickname: Mapped[str | None] = mapped_column(String(80))
+    shirt_number: Mapped[int | None] = mapped_column(SmallInteger)  # null = unknown
     source_player_id: Mapped[str | None] = mapped_column(String(64))
     source_id: Mapped[int | None] = mapped_column(ForeignKey("data_sources.id"))
     data_label: Mapped[str] = mapped_column(String(24))
@@ -114,7 +119,13 @@ class PlayerStatistic(Base):
 
     __tablename__ = "player_statistics"
     __table_args__ = (
-        UniqueConstraint("player_id", "season_id", "club_id", "competition", name="uq_player_statistics_grain"),
+        # club_id is null for clubs outside the tracked set (club_name then carries the name); NULLs compare equal so re-imports upsert.
+        UniqueConstraint("player_id", "season_id", "club_id", "club_name", "competition", name="uq_player_statistics_grain", postgresql_nulls_not_distinct=True),
+        CheckConstraint("club_id IS NOT NULL OR club_name IS NOT NULL", name="club_known_by_id_or_name"),
+        CheckConstraint("rating IS NULL OR rating BETWEEN 0 AND 10", name="rating_range"),
+        CheckConstraint("yellow_cards IS NULL OR yellow_cards >= 0", name="yellow_non_negative"),
+        CheckConstraint("red_cards IS NULL OR red_cards >= 0", name="red_non_negative"),
+        CheckConstraint("clean_sheets IS NULL OR clean_sheets >= 0", name="clean_sheets_non_negative"),
         CheckConstraint("appearances >= 0 AND minutes >= 0 AND goals >= 0 AND assists >= 0", name="non_negative_counts"),
         CheckConstraint("pass_pct IS NULL OR pass_pct BETWEEN 0 AND 100", name="pass_pct_range"),
         CheckConstraint(_LABEL_CHECK, name="label_valid"),
@@ -124,7 +135,8 @@ class PlayerStatistic(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     player_id: Mapped[int] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), index=True)
     season_id: Mapped[int] = mapped_column(ForeignKey("seasons.id"))
-    club_id: Mapped[int] = mapped_column(ForeignKey("clubs.id"))
+    club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"))
+    club_name: Mapped[str | None] = mapped_column(String(160))
     competition: Mapped[str] = mapped_column(String(80), default="League", server_default="League")
     appearances: Mapped[int] = mapped_column(Integer, default=0)
     minutes: Mapped[int] = mapped_column(Integer, default=0)
@@ -136,6 +148,11 @@ class PlayerStatistic(Base):
     pass_pct: Mapped[float | None] = mapped_column(Float)
     tackles: Mapped[int | None] = mapped_column(Integer)
     interceptions: Mapped[int | None] = mapped_column(Integer)
+    yellow_cards: Mapped[int | None] = mapped_column(Integer)  # null = not recorded, never zero
+    red_cards: Mapped[int | None] = mapped_column(Integer)
+    clean_sheets: Mapped[int | None] = mapped_column(Integer)  # goalkeepers only
+    rating: Mapped[float | None] = mapped_column(Float)  # 0-10, only if the source publishes one
+    is_international: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # national-team rows, only if the source says so
     source_id: Mapped[int | None] = mapped_column(ForeignKey("data_sources.id"))
     data_label: Mapped[str] = mapped_column(String(24))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -165,6 +182,7 @@ class Transfer(Base):
     __tablename__ = "transfers"
     __table_args__ = (
         CheckConstraint("fee_eur IS NULL OR fee_eur >= 0", name="fee_non_negative"),
+        UniqueConstraint("player_id", "transfer_date", "from_club_name", "to_club_name", name="uq_transfers_event"),
         Index("ix_transfers_player_date", "player_id", "transfer_date"),
     )
 
@@ -173,7 +191,44 @@ class Transfer(Base):
     from_club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"))
     to_club_id: Mapped[int | None] = mapped_column(ForeignKey("clubs.id"))
     transfer_date: Mapped[date] = mapped_column(Date)
+    # Club names are stored as text because many clubs (lower leagues, abroad, "retired") are not in `clubs`. '' = unknown.
+    from_club_name: Mapped[str] = mapped_column(String(160), default="", server_default="")
+    to_club_name: Mapped[str] = mapped_column(String(160), default="", server_default="")
     fee_eur: Mapped[int | None] = mapped_column(BigInteger)  # null = undisclosed / free / unknown
     type: Mapped[str | None] = mapped_column(String(24))
     source_id: Mapped[int | None] = mapped_column(ForeignKey("data_sources.id"))
     data_label: Mapped[str] = mapped_column(String(24))
+
+
+ACHIEVEMENT_CATEGORIES = (
+    "league_title", "champions_league", "domestic_cup", "international_trophy", "individual_award",
+    "golden_boot", "ballon_dor", "player_of_the_season", "national_team", "record",
+)
+
+
+class PlayerAchievement(Base):
+    """A trophy, award or record for one player. Never inferred: every row comes from an import that names its source and the
+    date that source was checked (`as_of`). Season/team are '' when the source does not say."""
+
+    __tablename__ = "player_achievements"
+    __table_args__ = (
+        UniqueConstraint("player_id", "category", "title", "season", "team", name="uq_player_achievements_item"),
+        CheckConstraint("category IN (" + ", ".join(f"'{c}'" for c in ACHIEVEMENT_CATEGORIES) + ")", name="category_valid"),
+        CheckConstraint("count >= 1", name="count_positive"),
+        CheckConstraint(_LABEL_CHECK, name="label_valid"),
+        Index("ix_player_achievements_player", "player_id"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    player_id: Mapped[int] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"))
+    category: Mapped[str] = mapped_column(String(24))
+    title: Mapped[str] = mapped_column(String(200))
+    season: Mapped[str] = mapped_column(String(16), default="", server_default="")
+    team: Mapped[str] = mapped_column(String(160), default="", server_default="")
+    count: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    detail: Mapped[str | None] = mapped_column(String(500))
+    reference_url: Mapped[str | None] = mapped_column(String(500))
+    as_of: Mapped[date] = mapped_column(Date)  # when the source was checked: shown next to every item
+    source_id: Mapped[int | None] = mapped_column(ForeignKey("data_sources.id"))
+    data_label: Mapped[str] = mapped_column(String(24))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

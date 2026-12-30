@@ -91,3 +91,17 @@ def test_splits_are_ordered_and_disjoint(frames):
 def test_split_rejects_bad_fractions():
     with pytest.raises(ValueError):
         chronological_split(pd.Series(pd.date_range("2020-01-01", periods=50)), 0.7, 0.4)
+
+
+def test_split_with_a_mass_point_final_date_makes_it_the_test_set():
+    import pandas as pd
+
+    from ml.splits import chronological_split
+
+    early = pd.date_range("2015-01-01", periods=300, freq="7D").repeat(2)
+    d = pd.Series(list(early) + [pd.Timestamp("2026-12-22")] * 700)  # 700 of 1300 rows share the last date
+    sp = chronological_split(d, 0.6, 0.2)
+    dd = pd.to_datetime(d)
+    assert (dd[sp.test] == pd.Timestamp("2026-12-22")).all() and sp.test.sum() == 700
+    assert dd[sp.train].max() < dd[sp.val].min() and dd[sp.val].max() < dd[sp.test].min()
+    assert sp.train.sum() > sp.val.sum() > 0

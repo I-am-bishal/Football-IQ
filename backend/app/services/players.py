@@ -8,10 +8,12 @@ from fastapi import HTTPException, status
 from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
-from app.models import Club, DataSource, League, MarketValuation, Player, Season
+from app.config import get_settings
+from app.models import Club, DataSource, League, MarketValuation, Player, PlayerAchievement, PlayerStatistic, Season, Transfer
 from app.models.base import DataLabel
 from app.schemas.common import Paged
 from app.schemas.football import (
+    CoverageOut,
     ClubOption,
     FilterOptionsOut,
     LeagueOption,
@@ -103,8 +105,12 @@ def get_player_detail(db: Session, player_id: int) -> PlayerDetailOut:
     base = get_player(db, player_id)
     if base is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, f"Player {player_id} was not found.")
+    ident = db.execute(select(Player.full_name, Player.nickname, Player.dob).where(Player.id == player_id)).one()
     return PlayerDetailOut(
         **base.model_dump(),
+        full_name=ident.full_name,
+        nickname=ident.nickname,
+        date_of_birth=ident.dob,
         stats=[t.to_out() for t in player_seasons(db, player_id)],
         valuations=player_valuations(db, player_id),
     )
@@ -138,7 +144,21 @@ def meta(db: Session) -> MetaOut:
     counts = dict(db.execute(select(Player.data_label, func.count()).group_by(Player.data_label)).all())
     updated = db.scalar(select(func.max(MarketValuation.valuation_date)))
     sources = db.scalars(select(DataSource).where(DataSource.id.in_(select(Player.source_id).distinct())).order_by(DataSource.name)).all()
+    def distinct_players(model: type) -> int:
+        return int(db.scalar(select(func.count(func.distinct(model.player_id)))) or 0)
+
+    two_plus = select(MarketValuation.player_id).group_by(MarketValuation.player_id).having(func.count(func.distinct(MarketValuation.valuation_date)) >= 2).subquery()
+    coverage = CoverageOut(
+        players=int(sum(counts.values())),
+        with_statistics=distinct_players(PlayerStatistic),
+        with_transfers=distinct_players(Transfer),
+        with_achievements=distinct_players(PlayerAchievement),
+        with_valuation_history=int(db.scalar(select(func.count()).select_from(two_plus)) or 0),
+        statistic_seasons=int(db.scalar(select(func.count(func.distinct(PlayerStatistic.season_id)))) or 0),
+        images_enabled=get_settings().player_images_enabled,
+    )
     return MetaOut(
+        coverage=coverage,
         labels={k: int(v) for k, v in counts.items()},
         updated_at=updated,
         sources=[SourceOut(name=s.name, label=s.data_label, license=s.license, url=s.url, retrieved_at=s.retrieved_at) for s in sources],

@@ -57,11 +57,13 @@ async def ingest(
     players: Annotated[UploadFile | None, File()] = None,
     valuations: Annotated[UploadFile | None, File()] = None,
     statistics: Annotated[UploadFile | None, File()] = None,
+    transfers: Annotated[UploadFile | None, File()] = None,
+    achievements: Annotated[UploadFile | None, File()] = None,
 ) -> IngestRunOut:
     if label not in REAL_LABELS:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"label must be one of {REAL_LABELS}. DEMO data is created only by the seed script.")
     files: dict[str, io.BytesIO] = {}
-    for key, up in (("clubs", clubs), ("players", players), ("valuations", valuations), ("statistics", statistics)):
+    for key, up in (("clubs", clubs), ("players", players), ("valuations", valuations), ("statistics", statistics), ("transfers", transfers), ("achievements", achievements)):
         buf = await _read_limited(up, key)
         if buf is not None:
             files[key] = buf

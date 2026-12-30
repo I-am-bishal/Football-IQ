@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Plus, Scale, X } from "lucide-react";
 import { api } from "@/api/client";
 import { PageHeader } from "@/components/PageHeader";
@@ -10,6 +10,7 @@ import { SERIES_COLORS } from "@/components/charts/theme";
 import { Card, CardBody, CardHeader, EmptyState, ErrorState, Field, Select, Skeleton, TextInput } from "@/design-system";
 import { cn } from "@/lib/cn";
 import { formatEur, formatNum } from "@/lib/format";
+import { CareerComparison } from "./CareerComparison";
 import type { CompareResult, CompareRow } from "@/types";
 
 const MAX = 4;
@@ -135,7 +136,7 @@ function PlayerPicker({ selected, onAdd, disabled }: { selected: number[]; onAdd
                       }}
                       className="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-ink-800 disabled:opacity-40"
                     >
-                      <PlayerAvatar name={p.name} size="sm" />
+                      <PlayerAvatar name={p.name} src={p.imageUrl} size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm text-mist-100">{p.name}</span>
                         <span className="block truncate text-xs text-mist-400">
@@ -163,16 +164,22 @@ export default function ComparePage() {
       [...new Set((params.get("ids") ?? "").split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0))].slice(0, MAX),
     [params],
   );
-  const season = params.get("season") ?? DEFAULT_SEASON;
-
   const options = useQuery({ queryKey: ["filter-options"], queryFn: () => api.filterOptions() });
+  const seasonList = options.data?.seasons;
+  const wanted = params.get("season") ?? DEFAULT_SEASON;
+  // Only ever ask for a season that exists; fall back to the newest loaded one.
+  const season = !seasonList ? wanted : seasonList.includes(wanted) ? wanted : (seasonList[seasonList.length - 1] ?? wanted);
+  const noSeasons = seasonList != null && seasonList.length === 0;
   const cmp = useQuery<CompareResult>({
     queryKey: ["compare", ids, season],
     queryFn: () => api.compare(ids, season),
-    enabled: ids.length >= 1,
+    enabled: ids.length >= 1 && seasonList != null && !noSeasons,
     placeholderData: keepPreviousData,
     retry: false,
   });
+
+  // Names for the selection list even when the per-season comparison is unavailable.
+  const fallback = useQueries({ queries: ids.map((id) => ({ queryKey: ["player", id], queryFn: () => api.player(id) })) });
 
   const setIds = (next: number[]) =>
     setParams(
@@ -209,7 +216,6 @@ export default function ComparePage() {
   return (
     <>
       <PageHeader
-        eyebrow="Head-to-Head"
         title="Player comparison"
         description="Compare 2–4 players over the same season. Statistics are normalised per 90 minutes to account for playing time."
       />
@@ -237,14 +243,14 @@ export default function ComparePage() {
                     <li key={id} className="flex items-center gap-3 rounded-lg border border-ink-700 bg-ink-900/60 px-3 py-2">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: SERIES_COLORS[i % SERIES_COLORS.length] }} aria-hidden />
                       <span className="min-w-0 flex-1">
-                        {r ? (
+                        {r || fallback[i]?.data ? (
                           <Link to={`/players/${id}`} className="block truncate text-sm font-medium text-mist-100 hover:text-accent-300">
-                            {r.player.name}
+                            {r?.player.name ?? fallback[i]?.data?.name}
                           </Link>
                         ) : (
                           <Skeleton className="h-4 w-28" />
                         )}
-                        {r && <span className="block truncate text-xs text-mist-400">{r.player.position} · {r.player.club}</span>}
+                        {(r?.player ?? fallback[i]?.data) && <span className="block truncate text-xs text-mist-400">{(r?.player ?? fallback[i]?.data)!.position} · {(r?.player ?? fallback[i]?.data)!.club}</span>}
                       </span>
                       <button
                         type="button"
@@ -269,6 +275,17 @@ export default function ComparePage() {
             <Card>
               <ErrorState error={cmp.error} onRetry={() => cmp.refetch()} />
             </Card>
+          ) : noSeasons && ids.length >= 2 ? (
+            <>
+              <Card>
+                <EmptyState
+                  icon={<Scale className="h-5 w-5" aria-hidden />}
+                  title="Per-90 statistics unavailable"
+                  description="No match statistics are loaded, so radar and per-90 comparisons cannot be drawn. Recorded value and career data are compared below."
+                />
+              </Card>
+              <CareerComparison ids={ids} />
+            </>
           ) : ids.length < 2 ? (
             <Card>
               <EmptyState
@@ -319,6 +336,8 @@ export default function ComparePage() {
                   </ul>
                 </CardBody>
               </Card>
+
+              <CareerComparison ids={ids} />
 
               <Card className="overflow-hidden">
                 <CardHeader title="Statistical comparison" subtitle={`${season}. The best value per row is highlighted where “better” is meaningful.`} />

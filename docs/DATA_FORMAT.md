@@ -51,3 +51,45 @@ What it does, and what it assumes:
 * The league code to name/country map (`tm_export.LEAGUES`) was written from memory and must be verified. Codes it does not know (C1, KR1, RSK1,
   SER1, TS1 in the sample) keep the raw code as the league name and country `Unmapped`.
 * There are no match statistics in this layout: statistics-based features stay empty (NULL, never zero).
+
+
+## Profile data files
+
+Templates are in `data/templates/`.
+
+- **players.csv** optional columns: `full_name`, `nickname`, `shirt_number` (1 to 99; an invalid one is dropped with a warning), `image_url` (only imported with `--images-licensed`).
+- **statistics.csv** optional columns: `yellow_cards`, `red_cards`, `clean_sheets`, `rating` (0 to 10), `is_international`. Rows for clubs not in the clubs table are kept by club name.
+- **transfers.csv**: `source_player_id`, `transfer_date`, `from_club_name`, `to_club_name`, `fee_eur` (blank when unknown; zero is not stored), `type`. Moves dated in the future are dropped.
+- **achievements.csv**: `source_player_id`, `category`, `title`, `as_of`, `season`, `team`, `count`, `detail`, `reference_url`. `as_of` (the date you checked the source) is required; rows without it are rejected. Categories: `league_title`, `champions_league`, `domestic_cup`, `international_trophy`, `individual_award`, `golden_boot`, `ballon_dor`, `player_of_the_season`, `national_team`, `record`.
+
+`tm-export` also accepts `--appearances` and `--valuations` (Transfermarkt-style appearances and player_valuations files). Its league and competition code names were written from memory and should be checked against your files.
+
+
+## Player images (off by default)
+
+Photos are controlled in two independent places, and both must agree before a photo is shown:
+
+1. **Import**: `image_url` is only stored when the import is run with `--images-licensed` (or the admin upload's `images_licensed` box). Without it the column stays empty.
+2. **Serving**: the API returns `imageUrl` only when the server setting `PLAYER_IMAGES_ENABLED=true`. By default it is `false`, so even URLs already in the database are never sent to the browser.
+
+With either switch off, every screen shows the neutral silhouette placeholder (with initials). Nothing else changes.
+
+To enable photos later: confirm you hold the licence or permission for the image source, import with `--images-licensed`, then set `PLAYER_IMAGES_ENABLED=true` and restart. Photos are hotlinked from the stored URL, not copied.
+
+## League and competition code validation
+
+Transfermarkt-style files name leagues by code (`GB1`, `TS1`, ...). The built-in code table was written from memory and is **unverified**.
+
+```
+python -m scripts.ingest validate-codes --players players.csv [--codes-file my_codes.csv] [--report report.json]
+```
+
+Each code is reported as:
+
+- `confirmed`: listed in your own `--codes-file` (columns `code,name,country,kind,verified_by`; `verified_by` is required).
+- `data_consistent`: the league's country is the most common nationality among its players. A sanity check, not proof.
+- `conflict`: it is not. Check the code.
+- `unmapped`: no name known. A hint shows the most common nationality; no name is guessed.
+- `no_code`: the player row has no league code.
+
+`tm-export --strict-codes` refuses to convert while any league code is unmapped. Without it, unmapped codes import as league "Unmapped" and are counted in the conversion summary. On the uploaded players file, five codes are unmapped (`SER1`, `TS1`, `RSK1`, `C1`, `KR1`; about 3,400 players), with most common nationalities Serbia, Czech Republic, South Korea, Switzerland and Croatia. Their league names still need your confirmation.

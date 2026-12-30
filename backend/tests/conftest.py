@@ -53,6 +53,9 @@ def clean_state():
     with engine.begin() as conn:
         conn.execute(text(f"TRUNCATE {tables} RESTART IDENTITY CASCADE"))
     limiter.reset()
+    from app.services import dashboard as _dash
+
+    _dash.clear_cache()
     settings = get_settings()
     original = (settings.rate_limit_enabled, settings.require_auth_for_data)
     yield

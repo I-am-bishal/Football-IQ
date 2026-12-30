@@ -2,96 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-@property --border-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-/* ---------- Midnight Obsidian · Electric Volt · Ice Cyan · Stadium Purple ---------- */
-:root,
-[data-theme="dark"] {
+/* ---------------------------------------------------------------------------------------------
+   Theme tokens. Colours are space-separated RGB triplets so Tailwind can apply opacity (bg-ink-850/60).
+   Dark is the primary theme; [data-theme="light"] flips the same semantic scale.
+   --------------------------------------------------------------------------------------------- */
+:root {
   color-scheme: dark;
-  --ink-950: 9 13 22;      /* #090D16 Midnight Obsidian */
-  --ink-900: 17 24 39;     /* #111827 Deep Navy */
-  --ink-850: 25 35 51;     /* #192333 Dark Graphite */
-  --ink-800: 32 45 66;     /* #202D42 Graphite Elevated */
-  --ink-700: 41 54 74;     /* #29364A Subtle Blue Grey */
-  --ink-600: 54 71 97;     /* #364761 Blue Grey Mid */
-  --ink-500: 75 94 123;    /* #4B5E7B Blue Grey Hi */
-
-  --mist-100: 245 247 250; /* #F5F7FA Soft White */
-  --mist-300: 207 214 226; /* #CFD6E2 Soft Silver */
-  --mist-400: 163 173 189; /* #A3ADBD Cool Grey */
-  --mist-500: 120 133 154; /* #78859A Muted Slate */
-
-  --accent-300: 214 255 107; /* Soft Volt Tint */
-  --accent-400: 198 255 61;  /* #C6FF3D Electric Volt Green */
-  --accent-500: 198 255 61;  /* #C6FF3D Electric Volt Green */
-  --accent-600: 168 228 24;  /* Deep Volt */
-
-  --cyanx: 57 213 232;     /* #39D5E8 Ice Cyan */
-  --stadium: 155 123 255;  /* #9B7BFF Stadium Purple */
-  --up: 67 230 160;        /* #43E6A0 Neon Mint */
-  --down: 255 92 112;      /* #FF5C70 Coral Red */
-  --warn: 255 184 77;      /* #FFB84D Warm Amber */
-  --info: 57 213 232;      /* #39D5E8 Ice Cyan */
-
-  --surface-glass: rgba(25, 35, 51, 0.66);
-  --surface-glass-strong: rgba(17, 24, 39, 0.82);
-  --specular-top: rgba(245, 247, 250, 0.08);
-  --border-subtle: rgba(41, 54, 74, 0.9);
-  --border-glow: rgba(198, 255, 61, 0.34);
-
-  --shadow-card: 0 1px 0 0 rgba(245, 247, 250, 0.05) inset, 0 14px 36px -18px rgba(0, 0, 0, 0.82);
-  --shadow-glass: 0 1px 0 0 rgba(245, 247, 250, 0.08) inset, 0 24px 62px -24px rgba(0, 0, 0, 0.88);
-  --shadow-glow: 0 0 0 1px rgba(198, 255, 61, 0.24), 0 18px 46px -18px rgba(198, 255, 61, 0.22);
-
-  --ambient-a: rgba(198, 255, 61, 0.08);
-  --ambient-b: rgba(57, 213, 232, 0.09);
-  --ambient-c: rgba(155, 123, 255, 0.09);
+  --ink-950: 6 10 19;
+  --ink-900: 10 16 28;
+  --ink-850: 13 21 36;
+  --ink-800: 17 27 46;
+  --ink-700: 26 39 64;
+  --ink-600: 38 54 79;
+  --ink-500: 58 75 104;
+  --mist-100: 232 237 245;
+  --mist-300: 169 182 203;
+  --mist-400: 131 146 171;
+  --mist-500: 100 116 143;
+  --accent-300: 110 231 183;
+  --accent-400: 52 211 153;
+  --accent-500: 16 185 129;
+  --accent-600: 5 150 105;
+  --on-accent: 4 19 13;
+  --up: 52 211 153;
+  --down: 248 113 113;
+  --warn: 251 191 36;
+  --info: 96 165 250;
+  --violet: 139 125 255;
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 20px 40px -24px rgb(0 0 0 / 0.75), 0 2px 6px -2px rgb(0 0 0 / 0.4);
+  --glass-blur: 14px;
+  --blob-a: 16 185 129;
+  --blob-b: 99 102 241;
+  --blob-opacity: 0.2;
+  /* Recharts takes plain colour strings */
+  --chart-accent: #10b981;
+  --chart-grid: #1a2740;
+  --chart-cursor: #3a4b68;
+  --chart-axis: #8392ab;
+  --chart-text: #a9b6cb;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --ink-950: 243 246 251;
-  --ink-900: 233 238 246;
+  --ink-950: 240 244 250;
+  --ink-900: 248 250 253;
   --ink-850: 255 255 255;
-  --ink-800: 226 232 242;
-  --ink-700: 205 215 229;
-  --ink-600: 178 192 212;
-  --ink-500: 132 149 173;
-
-  --mist-100: 9 13 22;
-  --mist-300: 41 54 74;
-  --mist-400: 75 94 123;
-  --mist-500: 107 123 148;
-
-  --accent-300: 77 124 15;
-  --accent-400: 101 163 13;
-  --accent-500: 101 163 13;
-  --accent-600: 77 124 15;
-
-  --cyanx: 8 145 178;
-  --stadium: 109 74 255;
-  --up: 16 150 96;
-  --down: 225 45 68;
-  --warn: 217 119 6;
-  --info: 8 145 178;
-
-  --surface-glass: rgba(255, 255, 255, 0.8);
-  --surface-glass-strong: rgba(255, 255, 255, 0.92);
-  --specular-top: rgba(255, 255, 255, 0.95);
-  --border-subtle: rgba(41, 54, 74, 0.12);
-  --border-glow: rgba(101, 163, 13, 0.35);
-
-  --shadow-card: 0 1px 0 0 rgba(255, 255, 255, 0.95) inset, 0 12px 28px -16px rgba(9, 13, 22, 0.14);
-  --shadow-glass: 0 1px 0 0 rgba(255, 255, 255, 0.95) inset, 0 22px 48px -20px rgba(9, 13, 22, 0.16);
-  --shadow-glow: 0 0 0 1px rgba(101, 163, 13, 0.22), 0 16px 40px -18px rgba(101, 163, 13, 0.22);
-
-  --ambient-a: rgba(163, 230, 53, 0.14);
-  --ambient-b: rgba(57, 213, 232, 0.1);
-  --ambient-c: rgba(155, 123, 255, 0.08);
+  --ink-800: 236 241 248;
+  --ink-700: 220 228 240;
+  --ink-600: 196 207 224;
+  --ink-500: 150 166 190;
+  --mist-100: 15 23 42;
+  --mist-300: 51 65 85;
+  --mist-400: 71 85 105;
+  --mist-500: 100 116 139;
+  --accent-300: 4 120 87;
+  --accent-400: 5 150 105;
+  --accent-500: 16 185 129;
+  --accent-600: 5 150 105;
+  --up: 5 150 105;
+  --down: 220 38 38;
+  --warn: 180 83 9;
+  --info: 37 99 235;
+  --violet: 109 90 240;
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.9) inset, 0 18px 36px -22px rgb(30 41 82 / 0.28), 0 2px 6px -2px rgb(30 41 82 / 0.10);
+  --blob-a: 16 185 129;
+  --blob-b: 99 102 241;
+  --blob-opacity: 0.16;
+  --chart-accent: #059669;
+  --chart-grid: #dce4f0;
+  --chart-cursor: #96a6be;
+  --chart-axis: #475569;
+  --chart-text: #334155;
 }
 
 html,
@@ -99,122 +80,24 @@ body,
 #root {
   min-height: 100%;
 }
-
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  @apply bg-ink-950 font-sans text-mist-100 antialiased transition-colors duration-300;
-  background-image:
-    radial-gradient(960px 540px at 88% -8%, var(--ambient-a), transparent 60%),
-    radial-gradient(760px 460px at 6% 14%, var(--ambient-b), transparent 60%),
-    radial-gradient(840px 560px at 54% 108%, var(--ambient-c), transparent 62%);
-  background-attachment: fixed;
-  overflow-x: clip;
-}
-
-h1,
-h2,
-h3,
-.font-display {
-  font-family: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-}
-
-/* ---------- Reusable Glass & Broadcast Accent Utilities ---------- */
-@layer components {
-  .glass {
-    background: var(--surface-glass);
-    backdrop-filter: blur(18px) saturate(140%);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-card);
-  }
-
-  .glass-strong {
-    background: var(--surface-glass-strong);
-    backdrop-filter: blur(24px) saturate(155%);
-    -webkit-backdrop-filter: blur(24px) saturate(155%);
-    border: 1px solid var(--border-subtle);
-    box-shadow: var(--shadow-glass);
-  }
-
-  .specular-highlight {
-    position: relative;
-  }
-  .specular-highlight::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: linear-gradient(180deg, var(--specular-top), transparent 44%);
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-
-  .animated-border {
-    position: relative;
-    isolation: isolate;
-  }
-  .animated-border::after {
-    content: "";
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    padding: 1px;
-    background: conic-gradient(
-      from var(--border-angle),
-      transparent 0deg,
-      rgba(198, 255, 61, 0.72) 52deg,
-      rgba(57, 213, 232, 0.65) 108deg,
-      rgba(155, 123, 255, 0.55) 152deg,
-      transparent 200deg,
-      transparent 360deg
-    );
-    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    animation: border-rotate 8s linear infinite;
-    pointer-events: none;
-    z-index: 1;
-    opacity: 0.68;
-  }
-
-  .text-gradient {
-    background: linear-gradient(110deg, rgb(var(--accent-400)) 0%, rgb(var(--cyanx)) 58%, rgb(var(--stadium)) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .pitch-grid {
-    background-image:
-      linear-gradient(to right, rgba(198, 255, 61, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(57, 213, 232, 0.045) 1px, transparent 1px);
-    background-size: 40px 40px;
-  }
-}
-
-@keyframes border-rotate {
-  to {
-    --border-angle: 360deg;
-  }
+  @apply bg-ink-950 font-sans text-mist-100 antialiased;
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 /* Visible keyboard focus everywhere */
 :focus-visible {
-  @apply outline-none ring-2 ring-accent-400/75 ring-offset-2 ring-offset-ink-950;
+  @apply outline-none ring-2 ring-accent-500/70 ring-offset-2 ring-offset-ink-950;
 }
 
 ::selection {
-  background: rgba(198, 255, 61, 0.28);
-  color: #090d16;
+  background: rgb(var(--accent-500) / 0.3);
 }
 
-/* Thin scrollbars matching Midnight Obsidian */
 * {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--ink-600)) transparent;
@@ -224,6 +107,79 @@ h3,
   font-variant-numeric: tabular-nums;
 }
 
+@layer components {
+  /* Frosted-glass surface: translucent fill, hairline border, top highlight, depth shadow. */
+  .glass {
+    background: linear-gradient(180deg, rgb(var(--ink-850) / 0.72), rgb(var(--ink-850) / 0.5));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    border: 1px solid rgb(var(--ink-600) / 0.55);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* Pointer-follow highlight. --mx/--my are set by TiltCard. */
+  .spotlight {
+    position: relative;
+  }
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--accent-400) / 0.14), transparent 65%);
+  }
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+
+  /* Animated conic-gradient border. Falls back to a static border where @property is unsupported. */
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: conic-gradient(from var(--ang, 0deg), transparent 0 55%, rgb(var(--accent-400) / 0.9) 75%, rgb(var(--info) / 0.9) 88%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    animation: spin-angle 7s linear infinite;
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, rgb(var(--mist-100)) 10%, rgb(var(--accent-400)) 55%, rgb(var(--info)) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@property --ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes spin-angle {
+  to {
+    --ang: 360deg;
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --glass-blur: 8px;
+  }
+}
+
+/* Reduced motion: no looping or decorative movement; transitions become instant. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -234,9 +190,5 @@ h3,
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-  }
-  .animated-border::after {
-    animation: none !important;
-    opacity: 0.32;
   }
 }

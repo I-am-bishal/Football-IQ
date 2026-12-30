@@ -1,21 +1,23 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowLeftRight, BarChart3, Sparkles, UserX } from "lucide-react";
+import { ArrowLeft, FileDown, UserX } from "lucide-react";
 import { api } from "@/api/client";
 import { ApiError } from "@/api/errors";
-import { AnimatedCounter, Magnetic, Reveal, StaggerGrid, StaggerItem } from "@/components/motion/MotionPrimitives";
-import { PlayerAvatar } from "@/components/PlayerBits";
-import { RadarCompare, ValueAreaChart } from "@/components/charts/Charts";
 import { PredictionPanel } from "./PredictionPanel";
 import { ScenarioPanel } from "./ScenarioPanel";
+import { WatchlistButton } from "./WatchlistButton";
+import { CareerTimeline } from "./profile/CareerTimeline";
+import { PerformanceDashboard } from "./profile/PerformanceDashboard";
+import { ProfileHero } from "./profile/ProfileHero";
+import { ValuationAnalysisCard } from "./profile/ValuationAnalysis";
+import { TrophyCabinet } from "./profile/TrophyCabinet";
+import { RadarCompare, ValueAreaChart } from "@/components/charts/Charts";
 import {
-  Badge,
   Card,
   CardBody,
   CardHeader,
   ChangeBadge,
-  DataLabelBadge,
   EmptyState,
   ErrorState,
   LinkButton,
@@ -31,15 +33,6 @@ const ordinal = (n: number) => {
   const v = n % 100;
   return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`;
 };
-
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="font-mono text-[10px] font-semibold uppercase tracking-widest text-mist-500">{label}</dt>
-      <dd className="mt-1 text-sm font-medium text-mist-100">{value}</dd>
-    </div>
-  );
-}
 
 /** Rule-based reading of percentile data. Deterministic and explainable: no model involved. */
 function StatisticalProfile({ row, metrics }: { row: CompareRow; metrics: { key: string; label: string }[] }) {
@@ -63,7 +56,7 @@ function StatisticalProfile({ row, metrics }: { row: CompareRow; metrics: { key:
       <p>
         {strengths.length ? (
           <>
-            <span className="font-semibold text-up">Strengths:</span> {strengths.map(line).join(", ")}.
+            <span className="font-medium text-up">Strengths:</span> {strengths.map(line).join(", ")}.
           </>
         ) : (
           "No metric stands out in the top quartile of this player’s position group."
@@ -72,7 +65,7 @@ function StatisticalProfile({ row, metrics }: { row: CompareRow; metrics: { key:
       <p>
         {weaknesses.length ? (
           <>
-            <span className="font-semibold text-down">Weaker areas:</span> {weaknesses.map(line).join(", ")}.
+            <span className="font-medium text-down">Weaker areas:</span> {weaknesses.map(line).join(", ")}.
           </>
         ) : (
           "No metric falls in the bottom quartile of this player’s position group."
@@ -103,11 +96,11 @@ function StatsTable({ player }: { player: PlayerDetail }) {
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px] text-sm">
         <caption className="sr-only">Season-by-season statistics</caption>
-        <thead className="border-b border-ink-700/60 bg-ink-900/50 text-left font-mono text-[10px] font-semibold uppercase tracking-widest text-mist-400">
+        <thead className="border-b border-ink-700/60 bg-ink-900/40 text-left text-xs uppercase tracking-wide text-mist-400">
           <tr>
-            <th scope="col" className="px-4 py-3.5">Season</th>
+            <th scope="col" className="px-4 py-3 font-medium">Season</th>
             {cols.map((c) => (
-              <th key={c.key} scope="col" className="px-3 py-3.5 text-right">
+              <th key={c.key} scope="col" className="px-3 py-3 text-right font-medium">
                 {c.label}
               </th>
             ))}
@@ -115,18 +108,15 @@ function StatsTable({ player }: { player: PlayerDetail }) {
         </thead>
         <tbody className="divide-y divide-ink-700/40">
           {player.stats.map((s) => (
-            <tr key={s.season} className="transition-colors hover:bg-ink-800/50">
-              <th scope="row" className="px-4 py-3 text-left font-medium text-mist-100">
+            <tr key={s.season} className="transition-colors hover:bg-ink-700/30">
+              <th scope="row" className="px-4 py-2.5 text-left font-medium text-mist-100">
                 {s.season}
                 <span className="block text-xs font-normal text-mist-500">{s.club}</span>
               </th>
               {cols.map((c) => {
                 const text = c.render(s);
                 return (
-                  <td
-                    key={c.key}
-                    className={`tabular px-3 py-3 text-right font-mono text-xs ${text === "N/A" ? "text-mist-500" : "text-mist-300"}`}
-                  >
+                  <td key={c.key} className={`tabular px-3 py-2.5 text-right ${text === "N/A" ? "text-mist-500" : "text-mist-300"}`}>
                     {text}
                   </td>
                 );
@@ -135,8 +125,8 @@ function StatsTable({ player }: { player: PlayerDetail }) {
           ))}
         </tbody>
       </table>
-      <p className="border-t border-ink-700/60 bg-ink-900/30 px-4 py-3 text-xs text-mist-500">
-        “N/A” means the source does not provide the statistic. It is never treated as zero.
+      <p className="border-t border-ink-700/60 px-4 py-2.5 text-xs text-mist-500">
+        “N/A” means the source does not provide the statistic. It is never treated as zero. The 2026/27 season is in progress.
       </p>
     </div>
   );
@@ -188,13 +178,13 @@ export default function PlayerPage() {
   if (!p) {
     return (
       <div className="space-y-6" aria-busy="true" aria-label="Loading player">
-        <Skeleton className="h-44 w-full rounded-3xl" />
+        <Skeleton className="h-32 w-full" />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+            <Skeleton key={i} className="h-24 w-full" />
           ))}
         </div>
-        <Skeleton className="h-72 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full" />
       </div>
     );
   }
@@ -204,175 +194,114 @@ export default function PlayerPage() {
 
   return (
     <div className="space-y-6">
-      <Link
-        to="/players"
-        className="group inline-flex items-center gap-1.5 font-mono text-xs text-mist-400 transition-colors hover:text-accent-300"
-      >
-        <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" aria-hidden />
-        All players
+      <Link to="/players" className="inline-flex items-center gap-1.5 text-xs text-mist-400 hover:text-mist-100">
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> All players
       </Link>
 
-      {/* Cinematic player profile hero */}
-      <Card variant="glow" className="overflow-hidden rounded-3xl">
-        <div className="relative">
-          <div
-            aria-hidden
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-accent-500/15 blur-[80px]"
-          />
-          <CardBody className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:p-7">
-            <PlayerAvatar name={p.name} size="lg" />
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-display text-2xl font-extrabold tracking-tight text-mist-100 sm:text-3xl">
-                  {p.name}
-                </h1>
-                <DataLabelBadge label={p.dataLabel} />
-              </div>
-              <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                <Badge tone="accent">{p.position}</Badge>
-                <Badge>{p.club}</Badge>
-                <Badge>{p.league}</Badge>
-              </div>
-            </div>
-            <Magnetic>
-              <LinkButton to={`/compare?ids=${p.id}`} variant="secondary" icon={<ArrowLeftRight className="h-4 w-4" aria-hidden />}>
-                Compare player
-              </LinkButton>
-            </Magnetic>
+      <ProfileHero
+        p={p}
+        actions={
+          <>
+            <LinkButton to={`/compare?ids=${p.id}`} variant="secondary">
+              Compare with others
+            </LinkButton>
+            <WatchlistButton playerId={p.id} />
+            {api.reportUrl(p.id) && (
+              <a
+                href={api.reportUrl(p.id)!}
+                className="inline-flex items-center gap-2 rounded-xl border border-ink-600/80 bg-ink-800/70 px-3.5 py-2 text-sm font-medium text-mist-100 transition-all hover:-translate-y-px hover:bg-ink-700/80"
+              >
+                <FileDown className="h-4 w-4" aria-hidden /> PDF report
+              </a>
+            )}
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Stat label="Recorded value" value={formatEur(p.currentValue)} hint={`As of ${formatDate(p.valuationDate)}`} />
+        <Stat label="12-month change" value={<ChangeBadge ratio={p.valueChange12m} />} hint="Recorded valuations only" />
+        <Stat label={`Minutes ${latest?.season ?? ""}`} value={formatNum(latest?.minutes)} hint={latest ? `${latest.appearances} appearances` : undefined} />
+        <Stat label="Goals + assists" value={latest ? formatNum(latest.goals + latest.assists) : "N/A"} hint={latest?.season} />
+      </div>
+
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader title="Recorded value history" subtitle="Valuations over time, a view of this player’s development trajectory" />
+          <CardBody>
+            {p.valuations.length < 2 ? (
+              <EmptyState title="Not enough history" description="This player has fewer than two recorded valuations." />
+            ) : (
+              <ValueAreaChart data={p.valuations.map((v) => ({ date: v.date, value: v.value }))} name="Recorded value" />
+            )}
           </CardBody>
-        </div>
-
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-ink-700/50 bg-ink-900/40 px-6 py-5 sm:grid-cols-4 lg:grid-cols-8">
-          <Info label="Age" value={String(p.age)} />
-          <Info label="Nationality" value={p.nationality} />
-          <Info label="Group" value={p.positionGroup} />
-          <Info label="Foot" value={p.foot ?? "N/A"} />
-          <Info label="Height" value={p.heightCm ? `${p.heightCm} cm` : "N/A"} />
-          <Info label="Contract" value={formatDate(p.contractExpires)} />
-          <Info label="Club" value={p.club} />
-          <Info label="League" value={p.league} />
-        </dl>
-      </Card>
-
-      <StaggerGrid className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StaggerItem>
-          <Stat
-            label="Recorded value"
-            value={<AnimatedCounter value={p.currentValue} format={(n) => formatEur(n)} />}
-            hint={`As of ${formatDate(p.valuationDate)}`}
-            icon={<Sparkles className="h-4 w-4" aria-hidden />}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <Stat
-            label="12-month change"
-            value={<ChangeBadge ratio={p.valueChange12m} />}
-            hint="Recorded valuations only"
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <Stat
-            label={`Minutes ${latest?.season ?? ""}`}
-            value={formatNum(latest?.minutes)}
-            hint={latest ? `${latest.appearances} appearances` : "No statistics loaded"}
-            icon={<BarChart3 className="h-4 w-4" aria-hidden />}
-          />
-        </StaggerItem>
-        <StaggerItem>
-          <Stat
-            label="Goals + assists"
-            value={latest ? formatNum(latest.goals + latest.assists) : "N/A"}
-            hint={latest?.season ?? "No statistics loaded"}
-          />
-        </StaggerItem>
-      </StaggerGrid>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Reveal className="lg:col-span-2">
-          <Card className="h-full">
-            <CardHeader title="Recorded value history" subtitle="Valuations over time, showing the player’s recorded trajectory" />
-            <CardBody>
-              {p.valuations.length < 2 ? (
-                <EmptyState title="Not enough history" description="This player has fewer than two recorded valuations." />
-              ) : (
-                <ValueAreaChart data={p.valuations.map((v) => ({ date: v.date, value: v.value }))} name="Recorded value" height={280} />
-              )}
-            </CardBody>
-          </Card>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <PredictionPanel playerId={p.id} />
-        </Reveal>
-      </div>
-
-      <ScenarioPanel playerId={p.id} />
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Reveal className="lg:col-span-2">
-          <Card className="h-full">
-            <CardHeader
-              title="Performance profile"
-              subtitle="Percentile rank vs players in the same position group (900+ minutes)"
-              action={
-                seasons.length > 0 && (
-                  <div className="w-32">
-                    <Select aria-label="Season" value={season ?? ""} onChange={(e) => setChosen(e.target.value)}>
-                      {seasons.map((s) => (
-                        <option key={s} value={s}>
-                          {s}
-                        </option>
-                      ))}
-                    </Select>
-                  </div>
-                )
-              }
-            />
-            <CardBody>
-              {!season ? (
-                <EmptyState title="No season statistics" description="No statistics are recorded for this player." />
-              ) : radar.isError ? (
-                <ErrorState error={radar.error} onRetry={() => radar.refetch()} />
-              ) : !radar.data || !row ? (
-                <Skeleton className="h-80 w-full" />
-              ) : (
-                <>
-                  <RadarCompare metrics={radar.data.metrics} series={[{ name: p.name, values: row.percentile }]} />
-                  {radar.data.metrics.some((m) => row.percentile[m.key] == null) && (
-                    <p className="mt-2 text-xs text-mist-500">
-                      Metrics without data are drawn at the centre of the chart; they are not zero values.
-                    </p>
-                  )}
-                </>
-              )}
-            </CardBody>
-          </Card>
-        </Reveal>
-
-        <Reveal delay={0.08}>
-          <Card className="h-full">
-            <CardHeader title="Statistical analysis" subtitle="Rule-based, from the percentiles on the left" />
-            <CardBody>
-              {!season ? (
-                <p className="text-sm leading-relaxed text-mist-400">
-                  Match statistics are not available for this player in the current dataset.
-                </p>
-              ) : row && radar.data ? (
-                <StatisticalProfile row={row} metrics={radar.data.metrics} />
-              ) : (
-                <Skeleton className="h-28 w-full" />
-              )}
-            </CardBody>
-          </Card>
-        </Reveal>
-      </div>
-
-      <Reveal>
-        <Card className="overflow-hidden">
-          <CardHeader title="Season-by-season statistics" subtitle="Totals per season" />
-          {p.stats.length ? <StatsTable player={p} /> : <EmptyState title="No statistics" description="No season statistics are recorded for this player." />}
         </Card>
-      </Reveal>
+
+        <PredictionPanel playerId={playerId} />
+      </div>
+
+      <ValuationAnalysisCard playerId={playerId} />
+
+      <PerformanceDashboard playerId={playerId} group={p.positionGroup} />
+
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <CareerTimeline playerId={playerId} />
+        <TrophyCabinet playerId={playerId} />
+      </div>
+
+      <ScenarioPanel playerId={playerId} />
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader
+            title="Performance profile"
+            subtitle="Percentile rank vs players in the same position group (900+ minutes)"
+            action={
+              seasons.length > 0 && (
+                <div className="w-32">
+                  <Select aria-label="Season" value={season ?? ""} onChange={(e) => setChosen(e.target.value)}>
+                    {seasons.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </Select>
+                </div>
+              )
+            }
+          />
+          <CardBody>
+            {!season ? (
+              <EmptyState title="No season statistics" description="No statistics are recorded for this player." />
+            ) : radar.isError ? (
+              <ErrorState error={radar.error} onRetry={() => radar.refetch()} />
+            ) : !radar.data || !row ? (
+              <Skeleton className="h-80 w-full" />
+            ) : (
+              <>
+                <RadarCompare metrics={radar.data.metrics} series={[{ name: p.name, values: row.percentile }]} />
+                {radar.data.metrics.some((m) => row.percentile[m.key] == null) && (
+                  <p className="mt-2 text-xs text-mist-500">
+                    Metrics without data are drawn at the centre of the chart; they are not zero values.
+                  </p>
+                )}
+              </>
+            )}
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardHeader title="Statistical analysis" subtitle="Rule-based, from the percentiles on the left" />
+          <CardBody>
+            {row && radar.data ? <StatisticalProfile row={row} metrics={radar.data.metrics} /> : <Skeleton className="h-28 w-full" />}
+          </CardBody>
+        </Card>
+      </div>
+
+      <Card className="overflow-hidden">
+        <CardHeader title="Season-by-season statistics" subtitle="Totals per season" />
+        {p.stats.length ? <StatsTable player={p} /> : <EmptyState title="No statistics" description="No season statistics are recorded for this player." />}
+      </Card>
     </div>
   );
 }
