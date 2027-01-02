@@ -42,7 +42,7 @@ export function Fact({ label, children }: { label: string; children: ReactNode }
   return (
     <div className="min-w-0">
       <dt className="text-[11px] font-medium uppercase tracking-wide text-mist-500">{label}</dt>
-      <dd className="mt-0.5 truncate text-sm font-medium text-mist-100">{children}</dd>
+      <dd className="mt-0.5 break-words text-sm font-medium text-mist-100">{children}</dd>
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api, IS_DEMO } from "@/api/client";
 import { useUser } from "@/api/session";
 import { AmbientBackground } from "@/components/fx/AmbientBackground";
+import { pageVariants } from "@/lib/motion";
 import { IntroSplash } from "@/components/fx/IntroSplash";
 import { ScrollProgress, useScrolled, useSpotlightPointer } from "@/components/fx/ScrollChrome";
 import { useRichMotion } from "@/lib/useFinePointer";
@@ -182,7 +183,7 @@ export function AppShell() {
         </header>
 
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 outline-none sm:px-6">
-          <motion.div key={pathname} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+          <motion.div key={pathname} variants={pageVariants} initial="hidden" animate="show">
             <Outlet />
           </motion.div>
         </main>

@@ -8,6 +8,7 @@ import { Reveal } from "@/components/fx/Reveal";
 import { Card, CardBody, CardHeader, EmptyState, ErrorState, Skeleton } from "@/design-system";
 import { formatNum } from "@/lib/format";
 import type { PositionGroup } from "@/types";
+import { SeasonGauge } from "./SeasonGauge";
 import { SourceNote, Unavailable } from "./bits";
 
 const SeasonOutputChart = lazy(() => import("@/components/charts/Charts").then((m) => ({ default: m.SeasonOutputChart })));
@@ -62,10 +63,15 @@ export function PerformanceDashboard({ playerId, group }: { playerId: number; gr
           </div>
 
           <div>
-            <h3 className="mb-2 text-sm font-medium text-mist-100">Goals and assists per season</h3>
-            <Suspense fallback={<Skeleton className="h-64 w-full" />}>
-              <SeasonOutputChart data={d.bySeason.map((s) => ({ season: s.season, goals: s.goals, assists: s.assists }))} />
-            </Suspense>
+            <div className="grid items-stretch gap-4 lg:grid-cols-[2fr_1fr]">
+              <div className="glass rounded-2xl p-4">
+                <h3 className="mb-2 text-sm font-medium text-mist-100">Goals and assists per season</h3>
+                <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+                  <SeasonOutputChart data={d.bySeason.map((s) => ({ season: s.season, goals: s.goals, assists: s.assists }))} />
+                </Suspense>
+              </div>
+              {d.bySeason.length > 0 && <SeasonGauge season={d.bySeason[d.bySeason.length - 1]!.season} goals={d.bySeason[d.bySeason.length - 1]!.goals} assists={d.bySeason[d.bySeason.length - 1]!.assists} />}
+            </div>
           </div>
 
           <div>

@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { EASE } from "@/lib/motion";
 
 /** Word-by-word headline reveal. Renders the plain text for screen readers and under reduced motion. */
 export function SplitText({ text, className, delay = 0, stagger = 0.06 }: { text: string; className?: string; delay?: number; stagger?: number }) {
@@ -12,7 +13,7 @@ export function SplitText({ text, className, delay = 0, stagger = 0.06 }: { text
             className="inline-block"
             initial={{ y: "105%", opacity: 0 }}
             animate={{ y: "0%", opacity: 1 }}
-            transition={{ duration: 0.7, delay: delay + i * stagger, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.7, delay: delay + i * stagger, ease: EASE }}
           >
             {w}
             {i < text.split(" ").length - 1 ? "\u00A0" : ""}

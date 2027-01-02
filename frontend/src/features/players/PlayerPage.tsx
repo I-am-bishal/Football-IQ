@@ -9,6 +9,7 @@ import { ScenarioPanel } from "./ScenarioPanel";
 import { WatchlistButton } from "./WatchlistButton";
 import { CareerTimeline } from "./profile/CareerTimeline";
 import { PerformanceDashboard } from "./profile/PerformanceDashboard";
+import { LeagueValueBoard } from "./profile/LeagueValueBoard";
 import { ProfileHero } from "./profile/ProfileHero";
 import { ValuationAnalysisCard } from "./profile/ValuationAnalysis";
 import { TrophyCabinet } from "./profile/TrophyCabinet";
@@ -240,14 +241,16 @@ export default function PlayerPage() {
         <PredictionPanel playerId={playerId} />
       </div>
 
-      <ValuationAnalysisCard playerId={playerId} />
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_340px]">
+        <ValuationAnalysisCard playerId={playerId} />
+        <LeagueValueBoard leagueId={p.leagueId} league={p.league} currentId={p.id} />
+      </div>
 
       <PerformanceDashboard playerId={playerId} group={p.positionGroup} />
 
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <CareerTimeline playerId={playerId} />
-        <TrophyCabinet playerId={playerId} />
-      </div>
+      <TrophyCabinet playerId={playerId} />
+
+      <CareerTimeline playerId={playerId} />
 
       <ScenarioPanel playerId={playerId} />
 
